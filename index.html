@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin — Gestão de Base</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen">
+
+  <!-- TELA DE LOGIN -->
+  <div id="loginView" class="min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+      <h1 class="text-xl font-bold text-white">Área Administrativa — Base</h1>
+      <p class="text-sm text-slate-400 mt-1">Acesso restrito: Secretaria, Coordenador e Presidência.</p>
+      <form id="loginForm" class="mt-5 space-y-4">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">E-mail</label>
+          <input id="loginEmail" type="email" required class="w-full rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Senha</label>
+          <input id="loginPassword" type="password" required class="w-full rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm" />
+        </div>
+        <button type="submit" class="w-full rounded-lg bg-emerald-600 hover:bg-emerald-500 font-semibold py-2.5 text-sm">Entrar</button>
+        <p id="loginError" class="text-xs text-rose-400 hidden"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- APLICAÇÃO -->
+  <div id="appView" class="hidden min-h-screen flex flex-col">
+    <header class="bg-slate-900 border-b border-slate-800 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <span class="font-bold text-emerald-400">GESTÃO BASE</span>
+        <span id="userBadge" class="text-xs px-2.5 py-1 rounded-full bg-slate-800 text-slate-300"></span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="refreshAll()" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700">Atualizar</button>
+        <button onclick="logout()" class="text-xs px-3 py-1.5 rounded-lg bg-rose-900/60 hover:bg-rose-800 text-rose-200">Sair</button>
+      </div>
+    </header>
+
+    <div class="flex-1 flex flex-col md:flex-row">
+      <nav class="md:w-56 bg-slate-900/70 border-b md:border-b-0 md:border-r border-slate-800 p-2 flex md:flex-col gap-1 overflow-x-auto">
+        <button data-tab="dashboard" class="tab-btn text-left px-3 py-2 rounded-lg text-sm bg-slate-800 text-white">Resumo</button>
+        <button data-tab="atletas" class="tab-btn text-left px-3 py-2 rounded-lg text-sm text-slate-400 hover:bg-slate-800/60">Atletas</button>
+        <button data-tab="contratos" class="tab-btn text-left px-3 py-2 rounded-lg text-sm text-slate-400 hover:bg-slate-800/60">Contratos</button>
+        <button data-tab="comissao" class="tab-btn text-left px-3 py-2 rounded-lg text-sm text-slate-400 hover:bg-slate-800/60">Comissão Técnica</button>
+        <button data-tab="operacao" class="tab-btn text-left px-3 py-2 rounded-lg text-sm text-slate-400 hover:bg-slate-800/60">DM, Cartões e Carga</button>
+        <button data-tab="escalacao" class="tab-btn text-left px-3 py-2 rounded-lg text-sm text-slate-400 hover:bg-slate-800/60">Escalação</button>
+        <button data-tab="importar" class="tab-btn text-left px-3 py-2 rounded-lg text-sm text-slate-400 hover:bg-slate-800/60">Importar CSV</button>
+      </nav>
+
+      <main class="flex-1 p-4 md:p-6 max-w-6xl w-full mx-auto space-y-6">
+
+        <!-- RESUMO -->
+        <section id="tab-dashboard" class="tab-panel space-y-4">
+          <h2 class="text-lg font-semibold">Visão Executiva</h2>
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+              <div class="text-xs text-slate-400">Atletas Ativos</div>
+              <div id="kpiAtletas" class="text-2xl font-bold mt-1">0</div>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+              <div class="text-xs text-slate-400">No DM / Vetados</div>
+              <div id="kpiDM" class="text-2xl font-bold text-amber-400 mt-1">0</div>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+              <div class="text-xs text-slate-400">Suspensos</div>
+              <div id="kpiSuspensos" class="text-2xl font-bold text-rose-400 mt-1">0</div>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+              <div class="text-xs text-slate-400">Contratos ≤ 90 dias</div>
+              <div id="kpiVencendo" class="text-2xl font-bold text-sky-400 mt-1">0</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ATLETAS -->
+        <section id="tab-atletas" class="tab-panel hidden space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-lg font-semibold">Cadastro de Atletas</h2>
+            <select id="filtroCategoria" onchange="renderAtletas()" class="rounded-lg bg-slate-900 border border-slate-700 px-3 py-1.5 text-sm">
+              <option value="">Todas categorias</option>
+              <option>Sub-13</option><option>Sub-14</option><option>Sub-15</option><option>Sub-17</option><option>Sub-20</option>
+            </select>
+          </div>
+
+          <form id="formAtleta" class="write-only bg-slate-900 border border-slate-800 rounded-xl p-4 grid grid-cols-1 md:grid-cols-4 gap-3">
+            <input name="codigo_unico" placeholder="Código (ex: AT-001)" required class="rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm" />
+            <input name="nome_completo" placeholder="Nome completo" required class="rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm" />
+            <input name="data_nascimento" type="date" required class="rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm" />
+            <select name="categoria" class="rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm">
+              <option>Sub-13</option><option>Sub-14</option><option>Sub-15</option><option>Sub-17</option><option>Sub-20</option>
+            </select>
+            <input name="posicao" placeholder="Posição (ex: Zagueiro)" required class="rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm" />
+            <input name="numero_camisa" type="number" placeholder="Nº camisa" class="rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm" />
+            <select name="status" class="rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm">
+              <option>Apto</option><option>DM</option><option>Suspenso</option><option>Transição</option><option>Inativo</option>
+            </select>
+            <input name="foto" type="file" accept="image/*" class="text-xs text-slate-300 self-center" />
+            <input name="responsavel_nome" placeholder="Responsável legal" class="rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm" />
+            <input name="responsavel_telefone" placeholder="Telefone responsável" class="rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm" />
+            <label class="flex items-center gap-2 text-xs"><input type="checkbox" name="autorizacao_imagem" /> Autorização imagem</label>
+            <label class="flex items-center gap-2 text-xs"><input type="checkbox" name="publico_no_site" /> Exibir no site</label>
+            <button type="submit" class="md:col-span-4 rounded-lg bg-emerald-600 hover:bg-emerald-500 py-2 text-sm font-semibold">Salvar Atleta</button>
+          </form>
+
+          <div id="listaAtletas" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+        </section>
+
+        <!-- CONTRATOS -->
+        <section id="tab-contratos" class="tab-panel hidden space-y-4">
+          <h2 class="text-lg font-semibold">Contratos e Documentos Privados</h2>
+          <form id="formContrato" class="write-only bg-slate-900 border border-slate-800 rounded-xl p-4 grid grid-cols-1 md:grid-cols-5 gap-3">
+            <select id="contratoAtletaSelect" name="atleta_id" required class="rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm"></select>
+            <input name="tipo_vinculo" placeholder="Vínculo (ex: Formação)" required class="rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm" />
+            <input name="data_inicio" type="date" required class="rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm" />
+            <input name="data_fim" type="date" required class="rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm" />
+            <input name="pdf" type="file" accept="application/pdf" class="text-xs text-slate-300 self-center" />
+            <button type="submit" class="md:col-span-5 rounded-lg bg-emerald-600 hover:bg-emerald-500 py-2 text-sm font-semibold">Registrar Contrato</button>
+          </form>
+          <div class="overflow-x-auto bg-slate-900 border border-slate-800 rounded-xl">
+            <table class="w-full text-sm text-left">
+              <thead class="border-b border-slate-800 text-slate-400">
+                <tr><th class="p-3">Atleta</th><th class="p-3">Vínculo</th><th class="p-3">Vencimento</th><th class="p-3">Alerta</th><th class="p-3">PDF</th></tr>
+              </thead>
+              <tbody id="tabelaContratos" class="divide-y divide-slate-800"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- COMISSÃO TÉCNICA -->
+        <section id="tab-comissao" class="tab-panel hidden space-y-4">
+          <h2 class="text-lg font-semibold">Comissão Técnica</h2>
+          <form id="formComissao" class="write-only bg-slate-900 border border-slate-800 rounded-xl p-4 grid grid-cols-1 md:grid-cols-5 gap-3">
+            <input name="nome_completo" placeholder="Nome completo" required class="rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm" />
+            <input name="funcao" placeholder="Função (ex: Treinador)" required class="rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm" />
+            <input name="categoria" placeholder="Categoria (ex: Sub-15)" required class="rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm" />
+            <input name="cref_cbf" placeholder="CREF / Licença CBF" class="rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm" />
+            <input name="foto" type="file" accept="image/*" class="text-xs text-slate-300 self-center" />
+            <button type="submit" class="md:col-span-5 rounded-lg bg-emerald-600 hover:bg-emerald-500 py-2 text-sm font-semibold">Salvar Membro</button>
+          </form>
+          <div id="listaComissao" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+        </section>
+
+        <!-- DM, CARTÕES E CARGA -->
+        <section id="tab-operacao" class="tab-panel hidden space-y-4">
+          <h2 class="text-lg font-semibold">DM, Cartões e Controle de Carga</h2>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <form id="formLesao" class="write-only bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-2">
+              <h3 class="font-semibold text-sm text-amber-400">Registrar Lesão (DM)</h3>
+              <select name="atleta_id" class="atleta-select w-full rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm"></select>
+              <input name="data_lesao" type="date" required class="w-full rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm" />
+              <input name="tipo_local" placeholder="Local / tipo" required class="w-full rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm" />
+              <select name="gravidade" class="w-full rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm"><option>Leve</option><option>Moderada</option><option>Grave</option></select>
+              <select name="restricao" class="w-full rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm"><option>Vetado</option><option>Treino Leve</option><option>Transição</option><option>Liberado</option></select>
+              <button class="w-full rounded-lg bg-amber-600 py-2 text-sm font-semibold">Salvar DM</button>
+            </form>
+
+            <form id="formCartao" class="write-only bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-2">
+              <h3 class="font-semibold text-sm text-rose-400">Registrar Cartão</h3>
+              <select name="atleta_id" class="atleta-select w-full rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm"></select>
+              <input name="data_jogo" type="date" required class="w-full rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm" />
+              <input name="competicao" placeholder="Competição" required class="w-full rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm" />
+              <select name="tipo_cartao" class="w-full rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm"><option>Amarelo</option><option>Vermelho</option></select>
+              <button class="w-full rounded-lg bg-rose-600 py-2 text-sm font-semibold">Salvar Cartão</button>
+            </form>
+
+            <form id="formCarga" class="write-only bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-2">
+              <h3 class="font-semibold text-sm text-sky-400">Controle de Carga (PSE)</h3>
+              <select name="atleta_id" class="atleta-select w-full rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm"></select>
+              <input name="data_treino" type="date" required class="w-full rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm" />
+              <input name="categoria" placeholder="Categoria (ex: Sub-15)" required class="w-full rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm" />
+              <div class="grid grid-cols-2 gap-2">
+                <input name="minutos" type="number" placeholder="Minutos" required class="rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm" />
+                <input name="pse" type="number" min="0" max="10" placeholder="PSE 0-10" required class="rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm" />
+              </div>
+              <button class="w-full rounded-lg bg-sky-600 py-2 text-sm font-semibold">Salvar Carga</button>
+            </form>
+          </div>
+          <div id="resumoOperacao" class="bg-slate-900 border border-slate-800 rounded-xl p-4 text-sm space-y-2"></div>
+        </section>
+
+        <!-- ESCALAÇÃO -->
+        <section id="tab-escalacao" class="tab-panel hidden space-y-4">
+          <h2 class="text-lg font-semibold">Escalação com Foto</h2>
+          <div class="flex flex-wrap gap-3 bg-slate-900 border border-slate-800 rounded-xl p-4">
+            <select id="escCategoria" onchange="renderEscalaçãoGrid()" class="rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm">
+              <option>Sub-13</option><option>Sub-14</option><option>Sub-15</option><option>Sub-17</option><option>Sub-20</option>
+            </select>
+            <input id="escAdversario" placeholder="Adversário" class="rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm" />
+            <input id="escData" type="date" class="rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm" />
+            <button onclick="salvarEscalação()" class="write-only rounded-lg bg-emerald-600 hover:bg-emerald-500 px-4 py-2 text-sm font-semibold">Salvar Escalação</button>
+          </div>
+          <div id="campoEscalacao" class="rounded-2xl border-2 border-emerald-700/70 bg-gradient-to-b from-emerald-950 via-emerald-900/70 to-emerald-950 p-5 grid grid-cols-2 md:grid-cols-4 gap-3"></div>
+        </section>
+
+        <!-- IMPORTAR CSV -->
+        <section id="tab-importar" class="tab-panel hidden space-y-4">
+          <h2 class="text-lg font-semibold">Importar Planilhas CSV (Padrão da Comissão)</h2>
+          <p class="text-xs text-slate-400">
+            Use <code>codigo_unico</code> do atleta (ex.: <code>AT-001</code>).<br/>
+            Carga: <code>codigo_unico,data_treino,categoria,minutos,pse,observacoes</code><br/>
+            DM: <code>codigo_unico,data_lesao,tipo_local,gravidade,restricao,observacoes</code><br/>
+            Cartões: <code>codigo_unico,data_jogo,competicao,tipo_cartao,observacoes</code>
+          </p>
+          <div class="write-only bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-wrap gap-3 items-center">
+            <select id="csvTipo" class="rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm">
+              <option value="carga">Controle de Carga</option>
+              <option value="lesoes">DM / Lesões</option>
+              <option value="cartoes">Cartões</option>
+            </select>
+            <input id="csvFile" type="file" accept=".csv,text/csv" class="text-xs text-slate-300" />
+            <button onclick="importarCSV()" class="rounded-lg bg-emerald-600 hover:bg-emerald-500 px-4 py-2 text-sm font-semibold">Importar</button>
+          </div>
+          <pre id="csvLog" class="bg-slate-900 border border-slate-800 rounded-xl p-4 text-xs text-slate-300 whitespace-pre-wrap"></pre>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://mjpsaoghkebqfhenexdu.supabase.co/rest/v1/';
+    const SUPABASE_ANON_KEY = 'sb_publishable_9ad_YY8rBPCQQ3XR29jjrQ_C9fiSizO';
+    const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let perfilAtual = null;
+    let atletas = [], contratos = [], comissao = [], lesoes = [], cartoes = [], cargas = [];
+    let selecionadosEscalacao = [];
+
+    // Tabs
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.className = 'tab-btn text-left px-3 py-2 rounded-lg text-sm text-slate-400 hover:bg-slate-800/60');
+        btn.className = 'tab-btn text-left px-3 py-2 rounded-lg text-sm bg-slate-800 text-white';
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+        document.getElementById('tab-' + btn.dataset.tab).classList.remove('hidden');
+      });
+    });
+
+    // Auth
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById('loginError');
+      errEl.classList.add('hidden');
+      const { error } = await sb.auth.signInWithPassword({
+        email: document.getElementById('loginEmail').value.trim(),
+        password: document.getElementById('loginPassword').value
+      });
+      if (error) { errEl.textContent = error.message; errEl.classList.remove('hidden'); return; }
+      await initApp();
+    });
+
+    async function logout() {
+      await sb.auth.signOut();
+      location.reload();
+    }
+
+    async function initApp() {
+      const { data: { user } } = await sb.auth.getUser();
+      if (!user) return;
+      const { data: perfil } = await sb.from('perfis').select('*').eq('id', user.id).single();
+      perfilAtual = perfil;
+
+      document.getElementById('loginView').classList.add('hidden');
+      document.getElementById('appView').classList.remove('hidden');
+      document.getElementById('userBadge').textContent = `${perfil?.nome || user.email} • ${(perfil?.cargo || 'sem perfil').toUpperCase()}`;
+
+      const isReadOnly = perfil?.cargo === 'presidente';
+      document.querySelectorAll('.write-only').forEach(el => el.classList.toggle('hidden', isReadOnly));
+
+      await refreshAll();
+    }
+
+    async function refreshAll() {
+      const [a, c, ct, l, ca, cr] = await Promise.all([
+        sb.from('atletas').select('*').order('nome_completo'),
+        sb.from('contratos').select('*, atletas(nome_completo, categoria)').order('data_fim'),
+        sb.from('comissao_tecnica').select('*').order('nome_completo'),
+        sb.from('lesoes').select('*, atletas(nome_completo)').order('data_lesao', { ascending: false }).limit(20),
+        sb.from('cartoes').select('*, atletas(nome_completo)').order('data_jogo', { ascending: false }).limit(20),
+        sb.from('controle_carga').select('*, atletas(nome_completo)').order('data_treino', { ascending: false }).limit(20),
+      ]);
+      atletas = a.data || [];
+      contratos = c.data || [];
+      comissao = ct.data || [];
+      lesoes = l.data || [];
+      cartoes = ca.data || [];
+      cargas = cr.data || [];
+
+      renderKPIs();
+      populateAtletaSelects();
+      renderAtletas();
+      renderContratos();
+      renderComissao();
+      renderOperacao();
+      renderEscalaçãoGrid();
+    }
+
+    function renderKPIs() {
+      const ativos = atletas.filter(x => x.status !== 'Inativo');
+      const hoje = new Date();
+      const vencendo = contratos.filter(c => {
+        const diff = (new Date(c.data_fim) - hoje) / (1000 * 60 * 60 * 24);
+        return diff <= 90;
+      });
+      document.getElementById('kpiAtletas').textContent = ativos.length;
+      document.getElementById('kpiDM').textContent = atletas.filter(x => x.status === 'DM').length;
+      document.getElementById('kpiSuspensos').textContent = atletas.filter(x => x.status === 'Suspenso').length;
+      document.getElementById('kpiVencendo').textContent = vencendo.length;
+    }
+
+    function populateAtletaSelects() {
+      const opts = atletas.map(a => `<option value="${a.id}">${a.codigo_unico} — ${a.nome_completo} (${a.categoria})</option>`).join('');
+      document.getElementById('contratoAtletaSelect').innerHTML = opts;
+      document.querySelectorAll('.atleta-select').forEach(s => s.innerHTML = opts);
+    }
+
+    function statusBadge(status) {
+      const map = {
+        Apto: 'bg-emerald-900/70 text-emerald-300',
+        DM: 'bg-amber-900/70 text-amber-300',
+        Suspenso: 'bg-rose-900/70 text-rose-300',
+        Transição: 'bg-sky-900/70 text-sky-300',
+        Inativo: 'bg-slate-800 text-slate-400'
+      };
+      return `<span class="text-xs px-2 py-0.5 rounded-full ${map[status] || 'bg-slate-800'}">${status}</span>`;
+    }
+
+    function renderAtletas() {
+      const cat = document.getElementById('filtroCategoria').value;
+      const lista = atletas.filter(a => !cat || a.categoria === cat);
+      document.getElementById('listaAtletas').innerHTML = lista.map(a => `
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 flex gap-3 items-center">
+          <img src="${a.foto_url || 'https://via.placeholder.com/64?text=AT'}" class="w-14 h-14 rounded-lg object-cover bg-slate-800" />
+          <div class="min-w-0 flex-1">
+            <div class="font-semibold text-sm truncate">${a.nome_completo}</div>
+            <div class="text-xs text-slate-400">${a.codigo_unico} • ${a.categoria} • ${a.posicao}</div>
+            <div class="mt-1 flex items-center gap-2">
+              ${statusBadge(a.status)}
+              ${perfilAtual?.cargo !== 'presidente' ? `
+                <select onchange="alterarStatusAtleta('${a.id}', this.value)" class="text-xs bg-slate-800 border border-slate-700 rounded px-1.5 py-0.5">
+                  ${['Apto','DM','Suspenso','Transição','Inativo'].map(s => `<option ${s===a.status?'selected':''}>${s}</option>`).join('')}
+                </select>` : ''}
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function alterarStatusAtleta(id, status) {
+      await sb.from('atletas').update({ status, updated_at: new Date().toISOString() }).eq('id', id);
+      await refreshAll();
+    }
+
+    document.getElementById('formAtleta').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      let foto_url = null;
+      const file = fd.get('foto');
+      if (file && file.size > 0) {
+        const path = `${fd.get('codigo_unico')}-${Date.now()}.jpg`;
+        const up = await sb.storage.from('fotos-elenco').upload(path, file, { upsert: true });
+        if (!up.error) foto_url = sb.storage.from('fotos-elenco').getPublicUrl(path).data.publicUrl;
+      }
+      const { error } = await sb.from('atletas').insert({
+        codigo_unico: fd.get('codigo_unico').trim(),
+        nome_completo: fd.get('nome_completo').trim(),
+        data_nascimento: fd.get('data_nascimento'),
+        categoria: fd.get('categoria'),
+        posicao: fd.get('posicao').trim(),
+        numero_camisa: fd.get('numero_camisa') ? Number(fd.get('numero_camisa')) : null,
+        status: fd.get('status'),
+        responsavel_nome: fd.get('responsavel_nome') || null,
+        responsavel_telefone: fd.get('responsavel_telefone') || null,
+        autorizacao_imagem: fd.get('autorizacao_imagem') === 'on',
+        publico_no_site: fd.get('publico_no_site') === 'on',
+        foto_url
+      });
+      if (error) return alert('Erro: ' + error.message);
+      e.target.reset();
+      await refreshAll();
+    });
+
+    document.getElementById('formContrato').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      let arquivo_pdf_url = null;
+      const pdf = fd.get('pdf');
+      if (pdf && pdf.size > 0) {
+        const path = `contratos/${fd.get('atleta_id')}-${Date.now()}.pdf`;
+        const up = await sb.storage.from('documentos-privados').upload(path, pdf);
+        if (!up.error) arquivo_pdf_url = path;
+      }
+      const { error } = await sb.from('contratos').insert({
+        atleta_id: fd.get('atleta_id'),
+        tipo_vinculo: fd.get('tipo_vinculo'),
+        data_inicio: fd.get('data_inicio'),
+        data_fim: fd.get('data_fim'),
+        arquivo_pdf_url
+      });
+      if (error) return alert('Erro: ' + error.message);
+      e.target.reset();
+      await refreshAll();
+    });
+
+    async function abrirPDF(path) {
+      const { data, error } = await sb.storage.from('documentos-privados').createSignedUrl(path, 120);
+      if (error) return alert('Erro ao abrir PDF');
+      window.open(data.signedUrl, '_blank');
+    }
+
+    function renderContratos() {
+      const hoje = new Date();
+      document.getElementById('tabelaContratos').innerHTML = contratos.map(c => {
+        const dias = Math.ceil((new Date(c.data_fim) - hoje) / (1000 * 60 * 60 * 24));
+        const alerta = dias < 0 ? '<span class="text-rose-400">Vencido</span>' : dias <= 90 ? `<span class="text-amber-400">${dias}d</span>` : '<span class="text-emerald-400">OK</span>';
+        return `<tr>
+          <td class="p-3">${c.atletas?.nome_completo || ''}</td>
+          <td class="p-3">${c.tipo_vinculo}</td>
+          <td class="p-3">${c.data_fim}</td>
+          <td class="p-3">${alerta}</td>
+          <td class="p-3">${c.arquivo_pdf_url ? `<button onclick="abrirPDF('${c.arquivo_pdf_url}')" class="text-sky-400 underline">Abrir PDF</button>` : '-'}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    document.getElementById('formComissao').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      let foto_url = null;
+      const file = fd.get('foto');
+      if (file && file.size > 0) {
+        const path = `comissao-${Date.now()}.jpg`;
+        const up = await sb.storage.from('fotos-elenco').upload(path, file, { upsert: true });
+        if (!up.error) foto_url = sb.storage.from('fotos-elenco').getPublicUrl(path).data.publicUrl;
+      }
+      await sb.from('comissao_tecnica').insert({
+        nome_completo: fd.get('nome_completo'),
+        funcao: fd.get('funcao'),
+        categoria: fd.get('categoria'),
+        cref_cbf: fd.get('cref_cbf') || null,
+        foto_url
+      });
+      e.target.reset();
+      await refreshAll();
+    });
+
+    function renderComissao() {
+      document.getElementById('listaComissao').innerHTML = comissao.map(m => `
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 flex gap-3 items-center">
+          <img src="${m.foto_url || 'https://via.placeholder.com/56?text=CT'}" class="w-12 h-12 rounded-lg object-cover bg-slate-800" />
+          <div>
+            <div class="font-semibold text-sm">${m.nome_completo}</div>
+            <div class="text-xs text-slate-400">${m.funcao} • ${m.categoria}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('formLesao').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      await sb.from('lesoes').insert(Object.fromEntries(fd));
+      if (fd.get('restricao') === 'Vetado') await alterarStatusAtleta(fd.get('atleta_id'), 'DM');
+      e.target.reset(); await refreshAll();
+    });
+
+    document.getElementById('formCartao').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      await sb.from('cartoes').insert(Object.fromEntries(fd));
+      e.target.reset(); await refreshAll();
+    });
+
+    document.getElementById('formCarga').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      await sb.from('controle_carga').insert({
+        atleta_id: fd.get('atleta_id'),
+        data_treino: fd.get('data_treino'),
+        categoria: fd.get('categoria'),
+        minutos: Number(fd.get('minutos')),
+        pse: Number(fd.get('pse'))
+      });
+      e.target.reset(); await refreshAll();
+    });
+
+    function renderOperacao() {
+      document.getElementById('resumoOperacao').innerHTML = `
+        <div><b>Últimas cargas:</b> ${cargas.slice(0,5).map(x => `${x.atletas?.nome_completo} (${x.carga_ua} UA)`).join(' • ') || 'Sem registros'}</div>
+        <div><b>Últimos cartões:</b> ${cartoes.slice(0,5).map(x => `${x.atletas?.nome_completo} (${x.tipo_cartao})`).join(' • ') || 'Sem registros'}</div>
+        <div><b>DM ativo:</b> ${lesoes.slice(0,5).map(x => `${x.atletas?.nome_completo} (${x.restricao})`).join(' • ') || 'Sem registros'}</div>
+      `;
+    }
+
+    function renderEscalaçãoGrid() {
+      const cat = document.getElementById('escCategoria').value;
+      const turma = atletas.filter(a => a.categoria === cat && a.status !== 'Inativo');
+      document.getElementById('campoEscalacao').innerHTML = turma.map(a => {
+        const bloqueado = a.status === 'DM' || a.status === 'Suspenso';
+        const marcado = selecionadosEscalacao.includes(a.id);
+        return `<button type="button" onclick="toggleEscalacao('${a.id}', ${bloqueado})"
+          class="rounded-xl p-2.5 text-left border ${marcado ? 'border-amber-300 bg-emerald-800/90' : 'border-emerald-700/50 bg-slate-950/60'} ${bloqueado ? 'opacity-50' : ''}">
+          <div class="flex items-center gap-2">
+            <img src="${a.foto_url || 'https://via.placeholder.com/40'}" class="w-10 h-10 rounded-full object-cover" />
+            <div class="min-w-0">
+              <div class="text-xs font-semibold truncate">${a.nome_completo}</div>
+              <div class="text-[11px] text-emerald-200">${a.posicao} • ${a.status}</div>
+            </div>
+          </div>
+        </button>`;
+      }).join('');
+    }
+
+    function toggleEscalacao(id, bloqueado) {
+      if (bloqueado && !confirm('Atleta está no DM ou Suspenso. Deseja incluir mesmo assim?')) return;
+      selecionadosEscalacao = selecionadosEscalacao.includes(id)
+        ? selecionadosEscalacao.filter(x => x !== id)
+        : [...selecionadosEscalacao, id];
+      renderEscalaçãoGrid();
+    }
+
+    async function salvarEscalação() {
+      const { data: { user } } = await sb.auth.getUser();
+      const { error } = await sb.from('escalacoes').insert({
+        categoria: document.getElementById('escCategoria').value,
+        adversario: document.getElementById('escAdversario').value || 'Amistoso',
+        data_jogo: document.getElementById('escData').value || new Date().toISOString().slice(0,10),
+        titulares_json: selecionadosEscalacao,
+        created_by: user.id
+      });
+      alert(error ? 'Erro: ' + error.message : 'Escalação salva.');
+    }
+
+    async function importarCSV() {
+      const file = document.getElementById('csvFile').files[0];
+      const tipo = document.getElementById('csvTipo').value;
+      const log = document.getElementById('csvLog');
+      if (!file) return alert('Selecione um CSV.');
+
+      const mapa = Object.fromEntries(atletas.map(a => [a.codigo_unico.trim().toUpperCase(), a.id]));
+      const linhas = (await file.text()).split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const rows = linhas.slice(1);
+      let ok = 0, erros = [];
+
+      for (let i = 0; i < rows.length; i++) {
+        const cols = rows[i].split(',').map(c => c.trim());
+        const atleta_id = mapa[(cols[0] || '').toUpperCase()];
+        if (!atleta_id) { erros.push(`Linha ${i+2}: código ${cols[0]} não encontrado`); continue; }
+
+        let res;
+        if (tipo === 'carga') res = await sb.from('controle_carga').insert({ atleta_id, data_treino: cols[1], categoria: cols[2], minutos: Number(cols[3]), pse: Number(cols[4]), observacoes: cols[5] || null });
+        if (tipo === 'lesoes') res = await sb.from('lesoes').insert({ atleta_id, data_lesao: cols[1], tipo_local: cols[2], gravidade: cols[3] || 'Leve', restricao: cols[4] || 'Vetado', observacoes: cols[5] || null });
+        if (tipo === 'cartoes') res = await sb.from('cartoes').insert({ atleta_id, data_jogo: cols[1], competicao: cols[2], tipo_cartao: cols[3], observacoes: cols[4] || null });
+
+        if (res?.error) erros.push(`Linha ${i+2}: ${res.error.message}`); else ok++;
+      }
+
+      log.textContent = `Importados: ${ok}\nErros: ${erros.length}\n${erros.join('\n')}`;
+      await refreshAll();
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
