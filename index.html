@@ -23,50 +23,47 @@
       }
     };
   </script>
+  <style>
+    @media print {
+      body * { visibility: hidden; }
+      #convocacaoPrintArea, #convocacaoPrintArea * { visibility: visible; }
+      #convocacaoPrintArea {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        min-height: 100vh;
+        margin: 0;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+      }
+    }
+  </style>
 </head>
 <body class="bg-eci-surface text-slate-900 min-h-screen antialiased">
 
-    <!-- TELA DE LOGIN (LAYOUT ECI) -->
+  <!-- TELA DE LOGIN -->
   <div id="loginView" class="min-h-screen grid grid-cols-1 lg:grid-cols-12">
-    <!-- Coluna Esquerda: Identidade ECI (Centralizada) -->
     <aside class="lg:col-span-5 bg-gradient-to-b from-eci-navy to-eci-navyDark text-white p-8 md:p-12 flex flex-col items-center justify-between text-center">
       <div class="w-full max-w-sm space-y-7 my-auto flex flex-col items-center">
         <div class="flex flex-col items-center gap-3">
-          <img
-            src="https://www.ecitapetininga.com.br/logo-eci.png"
-            alt="Escudo EC Itapetininga"
-            onerror="this.style.display='none'"
-            class="w-20 h-20 object-contain rounded-xl bg-white/10 p-2"
-          />
+          <img src="https://www.ecitapetininga.com.br/logo-eci.png" alt="Escudo EC Itapetininga" onerror="this.style.display='none'" class="w-20 h-20 object-contain rounded-xl bg-white/10 p-2" />
           <div>
             <div class="text-2xl font-black tracking-wide uppercase leading-none">EC Itapetininga</div>
             <div class="text-xs font-bold tracking-widest text-eci-gold uppercase mt-1.5">Desde 1950</div>
           </div>
         </div>
-
         <div class="space-y-2 flex flex-col items-center">
           <div class="w-12 h-1 bg-eci-gold mb-1"></div>
           <p class="text-lg font-medium text-slate-100 leading-snug">Área restrita à comissão administrativa do clube.</p>
           <p class="text-xs text-slate-300">Perfis autorizados: Secretaria, Coordenador e Presidência.</p>
         </div>
-
-        <div>
-          <a
-            href="https://www.ecitapetininga.com.br"
-            class="inline-flex items-center gap-2 text-sm font-medium text-white underline underline-offset-4 hover:text-eci-gold transition"
-          >
-            <span>←</span>
-            <span>Voltar ao site do clube</span>
-          </a>
-        </div>
+        <a href="https://www.ecitapetininga.com.br" class="inline-flex items-center gap-2 text-sm font-medium text-white underline underline-offset-4 hover:text-eci-gold transition">
+          <span>←</span><span>Voltar ao site do clube</span>
+        </a>
       </div>
-
-      <div class="text-xs text-slate-400 pt-8">
-        Gestão de Base • Ambiente Administrativo
-      </div>
+      <div class="text-xs text-slate-400 pt-8">Gestão de Base • Ambiente Administrativo</div>
     </aside>
 
-    <!-- Coluna Direita: Formulário (Mais estreito) -->
     <main class="lg:col-span-7 bg-eci-surface flex items-center justify-center p-6 sm:p-10">
       <div class="w-full max-w-sm space-y-5">
         <div>
@@ -74,63 +71,26 @@
           <div class="w-12 h-1 bg-eci-gold mt-2 mb-2.5"></div>
           <p class="text-sm text-slate-600">Informe suas credenciais para acessar o painel administrativo.</p>
         </div>
-
         <form id="loginForm" class="space-y-4">
           <div>
             <label for="loginEmail" class="block text-sm font-semibold text-eci-navy mb-1">E-mail / Usuário</label>
-            <input
-              id="loginEmail"
-              type="email"
-              required
-              placeholder="contato@ecitapetininga.com.br"
-              class="w-full rounded-md bg-white border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-eci-navy"
-            />
+            <input id="loginEmail" type="email" required placeholder="contato@ecitapetininga.com.br" class="w-full rounded-md bg-white border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-eci-navy" />
           </div>
-
           <div>
             <label for="loginPassword" class="block text-sm font-semibold text-eci-navy mb-1">Senha</label>
             <div class="relative">
-              <input
-                id="loginPassword"
-                type="password"
-                required
-                class="w-full rounded-md bg-white border border-slate-300 px-3 py-2 pr-24 text-sm text-slate-900 focus:outline-none focus:border-eci-navy"
-              />
-              <button
-                type="button"
-                onclick="toggleSenha()"
-                id="btnToggleSenha"
-                class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-eci-navy hover:underline"
-              >
-                Mostrar senha
-              </button>
+              <input id="loginPassword" type="password" required class="w-full rounded-md bg-white border border-slate-300 px-3 py-2 pr-24 text-sm text-slate-900 focus:outline-none focus:border-eci-navy" />
+              <button type="button" onclick="toggleSenha()" id="btnToggleSenha" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-eci-navy hover:underline">Mostrar senha</button>
             </div>
           </div>
-
-          <label class="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
-            <input id="manterConectado" type="checkbox" checked class="rounded border-slate-400 text-eci-navy focus:ring-eci-navy" />
-            <span>Manter conectado neste dispositivo</span>
-          </label>
-
-          <button
-            type="submit"
-            class="w-full rounded-md bg-eci-gold hover:bg-eci-goldHover text-eci-navyDark font-extrabold tracking-wide uppercase py-2.5 text-sm transition shadow-sm"
-          >
-            Entrar no painel
-          </button>
-
+          <button type="submit" class="w-full rounded-md bg-eci-gold hover:bg-eci-goldHover text-eci-navyDark font-extrabold tracking-wide uppercase py-2.5 text-sm transition shadow-sm">Entrar no painel</button>
           <p id="loginError" class="text-xs font-medium text-rose-600 hidden"></p>
         </form>
-
-        <p class="text-xs text-slate-500">
-          Esqueceu a senha? Procure a comissão administrativa do clube.
-        </p>
       </div>
     </main>
   </div>
 
-
-  <!-- APLICAÇÃO INTERNA (CORES ECI) -->
+  <!-- APLICAÇÃO -->
   <div id="appView" class="hidden min-h-screen flex flex-col">
     <header class="bg-eci-navy text-white border-b-4 border-eci-gold px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
@@ -145,17 +105,36 @@
     </header>
 
     <div class="flex-1 flex flex-col md:flex-row">
-      <nav class="md:w-60 bg-eci-navyDark text-slate-200 border-b md:border-b-0 md:border-r border-eci-navy p-2.5 flex md:flex-col gap-1 overflow-x-auto">
-        <button data-tab="dashboard" class="tab-btn text-left px-3 py-2.5 rounded-md text-sm font-semibold bg-eci-gold text-eci-navyDark">Resumo</button>
-        <button data-tab="atletas" class="tab-btn text-left px-3 py-2.5 rounded-md text-sm text-slate-300 hover:bg-white/10">Atletas</button>
-        <button data-tab="contratos" class="tab-btn text-left px-3 py-2.5 rounded-md text-sm text-slate-300 hover:bg-white/10">Contratos</button>
-        <button data-tab="comissao" class="tab-btn text-left px-3 py-2.5 rounded-md text-sm text-slate-300 hover:bg-white/10">Comissão Técnica</button>
-        <button data-tab="operacao" class="tab-btn text-left px-3 py-2.5 rounded-md text-sm text-slate-300 hover:bg-white/10">DM, Cartões e Carga</button>
-        <button data-tab="escalacao" class="tab-btn text-left px-3 py-2.5 rounded-md text-sm text-slate-300 hover:bg-white/10">Escalação</button>
-        <button data-tab="importar" class="tab-btn text-left px-3 py-2.5 rounded-md text-sm text-slate-300 hover:bg-white/10">Importar CSV</button>
+      <!-- MENU LATERAL AGRUPADO -->
+      <nav class="md:w-64 bg-eci-navyDark text-slate-200 border-b md:border-b-0 md:border-r border-eci-navy p-3 flex md:flex-col gap-1 overflow-x-auto md:overflow-y-auto">
+        <div class="hidden md:block text-[10px] font-bold uppercase tracking-wider text-eci-gold/80 px-2 pt-1">Visão Geral</div>
+        <button data-tab="dashboard" class="tab-btn whitespace-nowrap text-left px-3 py-2 rounded-md text-sm font-semibold bg-eci-gold text-eci-navyDark">Resumo</button>
+
+        <div class="hidden md:block text-[10px] font-bold uppercase tracking-wider text-eci-gold/80 px-2 pt-3">Futebol &amp; Base</div>
+        <button data-tab="atletas" class="tab-btn whitespace-nowrap text-left px-3 py-2 rounded-md text-sm text-slate-300 hover:bg-white/10">Atletas</button>
+        <button data-tab="comissao" class="tab-btn whitespace-nowrap text-left px-3 py-2 rounded-md text-sm text-slate-300 hover:bg-white/10">Comissão Técnica</button>
+        <button data-tab="operacao" class="tab-btn whitespace-nowrap text-left px-3 py-2 rounded-md text-sm text-slate-300 hover:bg-white/10">DM, Cartões e Carga</button>
+        <button data-tab="escalacao" class="tab-btn whitespace-nowrap text-left px-3 py-2 rounded-md text-sm text-slate-300 hover:bg-white/10">Escalação</button>
+        <button data-tab="convocacao" class="tab-btn whitespace-nowrap text-left px-3 py-2 rounded-md text-sm text-slate-300 hover:bg-white/10">Convocação (Arte)</button>
+
+        <div class="hidden md:block text-[10px] font-bold uppercase tracking-wider text-eci-gold/80 px-2 pt-3">Performance (4.4)</div>
+        <button data-tab="performance" class="tab-btn whitespace-nowrap text-left px-3 py-2 rounded-md text-sm text-slate-300 hover:bg-white/10">Testes Físicos (Etapa 3)</button>
+
+        <div class="hidden md:block text-[10px] font-bold uppercase tracking-wider text-eci-gold/80 px-2 pt-3">Administrativo</div>
+        <button data-tab="contratos" class="tab-btn whitespace-nowrap text-left px-3 py-2 rounded-md text-sm text-slate-300 hover:bg-white/10">Contratos</button>
+        <button data-tab="almoxarifado" class="tab-btn whitespace-nowrap text-left px-3 py-2 rounded-md text-sm text-slate-300 hover:bg-white/10">Almoxarifado</button>
+
+        <div class="hidden md:block text-[10px] font-bold uppercase tracking-wider text-eci-gold/80 px-2 pt-3">Sistema</div>
+        <button data-tab="importar" class="tab-btn whitespace-nowrap text-left px-3 py-2 rounded-md text-sm text-slate-300 hover:bg-white/10">Importar CSV</button>
+        <button data-tab="permissoes" class="tab-btn whitespace-nowrap text-left px-3 py-2 rounded-md text-sm text-slate-300 hover:bg-white/10">Usuários (Etapa 4)</button>
       </nav>
 
       <main class="flex-1 p-4 md:p-6 max-w-6xl w-full mx-auto space-y-6">
+
+        <!-- Aviso se sem perfil -->
+        <div id="avisoSemPerfil" class="hidden rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          Sua conta ainda não possui cargo vinculado em <code>perfis</code>. Os formulários podem ficar ocultos/bloqueados até definirmos as permissões na Etapa 4.
+        </div>
 
         <!-- RESUMO -->
         <section id="tab-dashboard" class="tab-panel space-y-4">
@@ -182,14 +161,20 @@
           </div>
         </section>
 
-        <!-- ATLETAS -->
+        <!-- ATLETAS (2 MODOS + FICHA) -->
         <section id="tab-atletas" class="tab-panel hidden space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 class="text-lg font-bold text-eci-navy">Cadastro de Atletas</h2>
-            <select id="filtroCategoria" onchange="renderAtletas()" class="rounded-md bg-white border border-slate-300 px-3 py-1.5 text-sm">
-              <option value="">Todas categorias</option>
-              <option>Sub-13</option><option>Sub-14</option><option>Sub-15</option><option>Sub-17</option><option>Sub-20</option>
-            </select>
+            <h2 class="text-lg font-bold text-eci-navy">Cadastro e Elenco de Atletas</h2>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="inline-flex rounded-md border border-slate-300 bg-white p-0.5">
+                <button type="button" id="btnModoLista" onclick="setModoAtletas('lista')" class="px-3 py-1 text-xs font-semibold rounded bg-eci-navy text-white">Relação</button>
+                <button type="button" id="btnModoCards" onclick="setModoAtletas('cards')" class="px-3 py-1 text-xs font-semibold rounded text-slate-600">Cards c/ Foto</button>
+              </div>
+              <select id="filtroCategoria" onchange="renderAtletas()" class="rounded-md bg-white border border-slate-300 px-3 py-1.5 text-sm">
+                <option value="">Todas categorias</option>
+                <option>Sub-13</option><option>Sub-14</option><option>Sub-15</option><option>Sub-17</option><option>Sub-20</option>
+              </select>
+            </div>
           </div>
 
           <form id="formAtleta" class="write-only bg-white border border-slate-200 rounded-xl p-4 grid grid-cols-1 md:grid-cols-4 gap-3 shadow-sm">
@@ -212,7 +197,7 @@
             <button type="submit" class="md:col-span-4 rounded-md bg-eci-navy hover:bg-eci-navyDark text-white py-2.5 text-sm font-semibold transition">Salvar Atleta</button>
           </form>
 
-          <div id="listaAtletas" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+          <div id="listaAtletasContainer"></div>
         </section>
 
         <!-- CONTRATOS -->
@@ -302,6 +287,105 @@
           <div id="campoEscalacao" class="rounded-2xl border-2 border-eci-gold/70 bg-gradient-to-b from-eci-navy via-eci-navyDark to-eci-navy p-5 grid grid-cols-2 md:grid-cols-4 gap-3 text-white"></div>
         </section>
 
+        <!-- CONVOCAÇÃO COM ARTE OFICIAL -->
+        <section id="tab-convocacao" class="tab-panel hidden space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-lg font-bold text-eci-navy">Convocação Oficial (Impressão / PDF)</h2>
+            <div class="flex gap-2">
+              <button type="button" onclick="salvarConvocacao()" class="write-only rounded-md bg-eci-navy hover:bg-eci-navyDark text-white px-4 py-2 text-xs font-semibold">Salvar no Banco</button>
+              <button type="button" onclick="window.print()" class="rounded-md bg-eci-gold hover:bg-eci-goldHover text-eci-navyDark px-4 py-2 text-xs font-bold">Imprimir / Salvar PDF</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-5 bg-white border border-slate-200 rounded-xl p-4 space-y-3 shadow-sm">
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="text-xs text-slate-500">Categoria</label>
+                  <select id="convCategoria" onchange="renderConvocacaoAtletas()" class="w-full rounded-md bg-slate-50 border border-slate-300 px-2.5 py-2 text-sm">
+                    <option>Sub-13</option><option>Sub-14</option><option>Sub-15</option><option>Sub-17</option><option>Sub-20</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="text-xs text-slate-500">Data do Jogo</label>
+                  <input id="convData" type="date" oninput="atualizarPreviewConvocacao()" class="w-full rounded-md bg-slate-50 border border-slate-300 px-2.5 py-2 text-sm" />
+                </div>
+              </div>
+              <input id="convAdversario" oninput="atualizarPreviewConvocacao()" placeholder="Adversário (ex: São Bento)" class="w-full rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm" />
+              <div class="grid grid-cols-2 gap-2">
+                <input id="convHora" oninput="atualizarPreviewConvocacao()" placeholder="Horário (ex: 10:00)" class="rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm" />
+                <input id="convLocal" oninput="atualizarPreviewConvocacao()" placeholder="Local / Estádio" class="rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm" />
+              </div>
+              <input id="convTreinador" oninput="atualizarPreviewConvocacao()" placeholder="Nome do Treinador" class="w-full rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm" />
+              <div>
+                <label class="text-xs text-slate-500">Subir arte oficial de fundo (PNG/JPG)</label>
+                <input id="convArteInput" type="file" accept="image/*" onchange="carregarArteConvocacao(event)" class="w-full text-xs text-slate-600 mt-1" />
+              </div>
+              <div>
+                <div class="text-xs font-semibold text-eci-navy mb-1">Selecione os convocados:</div>
+                <div id="convAtletasChecklist" class="max-h-56 overflow-y-auto space-y-1 border border-slate-200 rounded-md p-2 bg-slate-50"></div>
+              </div>
+            </div>
+
+            <!-- PRÉVIA IMPRIMÍVEL -->
+            <div class="lg:col-span-7">
+              <div id="convocacaoPrintArea" class="relative overflow-hidden rounded-2xl border-2 border-eci-gold bg-gradient-to-b from-eci-navy to-eci-navyDark text-white p-8 shadow-md min-h-[540px] flex flex-col justify-between bg-cover bg-center">
+                <div class="absolute inset-0 bg-eci-navy/70" id="convOverlay"></div>
+                <div class="relative z-10 space-y-5">
+                  <div class="flex items-center justify-between border-b-2 border-eci-gold pb-3">
+                    <div>
+                      <div class="text-xs font-bold tracking-widest text-eci-gold uppercase">Esporte Clube Itapetininga</div>
+                      <h3 class="text-2xl font-black uppercase tracking-wide">Lista de Convocados</h3>
+                    </div>
+                    <div id="prevCat" class="px-3 py-1 rounded bg-eci-gold text-eci-navyDark font-black text-sm">SUB-15</div>
+                  </div>
+                  <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs bg-black/30 rounded-lg p-3 border border-white/15">
+                    <div><span class="text-eci-gold block font-bold">ADVERSÁRIO</span><span id="prevAdv">—</span></div>
+                    <div><span class="text-eci-gold block font-bold">DATA</span><span id="prevData">—</span></div>
+                    <div><span class="text-eci-gold block font-bold">HORÁRIO</span><span id="prevHora">—</span></div>
+                    <div><span class="text-eci-gold block font-bold">LOCAL</span><span id="prevLocal">—</span></div>
+                  </div>
+                  <div id="prevListaAtletas" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-sm font-semibold"></div>
+                </div>
+                <div class="relative z-10 pt-6 border-t border-white/20 flex items-center justify-between text-xs">
+                  <span>Treinador: <b id="prevTreinador" class="text-eci-gold">—</b></span>
+                  <span class="text-slate-300">EC Itapetininga • Desde 1950</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ALMOXARIFADO -->
+        <section id="tab-almoxarifado" class="tab-panel hidden space-y-4">
+          <h2 class="text-lg font-bold text-eci-navy">Almoxarifado e Materiais</h2>
+          <form id="formAlmox" class="write-only bg-white border border-slate-200 rounded-xl p-4 grid grid-cols-1 md:grid-cols-6 gap-3 shadow-sm">
+            <input name="item" placeholder="Item (ex: Bola campo nº 5)" required class="md:col-span-2 rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm" />
+            <select name="categoria" class="rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm">
+              <option>Material Esportivo</option><option>Uniformes</option><option>Campo / Manutenção</option><option>Médico / DM</option><option>Outros</option>
+            </select>
+            <input name="quantidade_inicial" type="number" min="0" placeholder="Qtd inicial" required class="rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm" />
+            <input name="estoque_minimo" type="number" min="0" placeholder="Mínimo alerta" value="2" class="rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm" />
+            <button type="submit" class="rounded-md bg-eci-navy hover:bg-eci-navyDark text-white py-2 text-sm font-semibold">Adicionar</button>
+          </form>
+          <div class="overflow-x-auto bg-white border border-slate-200 rounded-xl shadow-sm">
+            <table class="w-full text-sm text-left">
+              <thead class="border-b border-slate-200 bg-slate-50 text-slate-600">
+                <tr><th class="p-3">Item</th><th class="p-3">Categoria</th><th class="p-3">Qtd Inicial</th><th class="p-3">Qtd Atual</th><th class="p-3">Status</th><th class="p-3">Movimento</th></tr>
+              </thead>
+              <tbody id="tabelaAlmox" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- PERFORMANCE 4.4 (ESPAÇO ETAPA 3) -->
+        <section id="tab-performance" class="tab-panel hidden space-y-4">
+          <div class="bg-white border border-slate-200 rounded-xl p-6 shadow-sm space-y-2">
+            <h2 class="text-lg font-bold text-eci-navy">Testes Físicos — Metodologia 4.4</h2>
+            <p class="text-sm text-slate-600">Espaço reservado para a <b>Etapa 3</b> (dash comparativo do atleta, avaliações <code>NOVO_02</code>, controle de carga <code>NOVO_03</code> e parâmetros <code>NOVO_05</code>).</p>
+          </div>
+        </section>
+
         <!-- IMPORTAR CSV -->
         <section id="tab-importar" class="tab-panel hidden space-y-4">
           <h2 class="text-lg font-bold text-eci-navy">Importar Planilhas CSV (Padrão da Comissão)</h2>
@@ -323,7 +407,26 @@
           <pre id="csvLog" class="bg-white border border-slate-200 rounded-xl p-4 text-xs text-slate-700 whitespace-pre-wrap shadow-sm"></pre>
         </section>
 
+        <!-- USUÁRIOS & PERMISSÕES (ETAPA 4) -->
+        <section id="tab-permissoes" class="tab-panel hidden space-y-4">
+          <div class="bg-white border border-slate-200 rounded-xl p-6 shadow-sm space-y-2">
+            <h2 class="text-lg font-bold text-eci-navy">Usuários e Permissões (Etapa 4)</h2>
+            <p class="text-sm text-slate-600">Aqui vamos definir juntos quem pode visualizar, cadastrar, editar ou excluir cada módulo no painel e no Supabase (RLS).</p>
+          </div>
+        </section>
+
       </main>
+    </div>
+  </div>
+
+  <!-- MODAL FICHA DO ATLETA -->
+  <div id="modalFicha" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border-t-4 border-eci-gold">
+      <div class="flex items-center justify-between p-4 border-b border-slate-200">
+        <h3 class="text-lg font-bold text-eci-navy">Ficha do Atleta</h3>
+        <button onclick="fecharFicha()" class="text-slate-500 hover:text-slate-800 text-xl font-bold px-2">×</button>
+      </div>
+      <div id="fichaConteudo" class="p-5 space-y-4 text-sm"></div>
     </div>
   </div>
 
@@ -333,8 +436,10 @@
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     let perfilAtual = null;
-    let atletas = [], contratos = [], comissao = [], lesoes = [], cartoes = [], cargas = [];
-    let selecionadosEscalacao = [];
+    let atletas = [], contratos = [], comissao = [], lesoes = [], cartoes = [], cargas = [], almox = [];
+    let selecionadosEscalacao = [], selecionadosConvocacao = [];
+    let modoAtletas = 'lista';
+    let convArteUrl = '';
 
     function toggleSenha() {
       const input = document.getElementById('loginPassword');
@@ -344,11 +449,21 @@
       btn.textContent = isPass ? 'Ocultar senha' : 'Mostrar senha';
     }
 
+    function calcularIdade(dataNasc) {
+      if (!dataNasc) return '—';
+      const nasc = new Date(dataNasc + 'T00:00:00');
+      const hoje = new Date();
+      let idade = hoje.getFullYear() - nasc.getFullYear();
+      const m = hoje.getMonth() - nasc.getMonth();
+      if (m < 0 || (m === 0 && hoje.getDate() < nasc.getDate())) idade--;
+      return idade;
+    }
+
     // Tabs
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab-btn').forEach(b => b.className = 'tab-btn text-left px-3 py-2.5 rounded-md text-sm text-slate-300 hover:bg-white/10');
-        btn.className = 'tab-btn text-left px-3 py-2.5 rounded-md text-sm font-semibold bg-eci-gold text-eci-navyDark';
+        document.querySelectorAll('.tab-btn').forEach(b => b.className = 'tab-btn whitespace-nowrap text-left px-3 py-2 rounded-md text-sm text-slate-300 hover:bg-white/10');
+        btn.className = 'tab-btn whitespace-nowrap text-left px-3 py-2 rounded-md text-sm font-semibold bg-eci-gold text-eci-navyDark';
         document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
         document.getElementById('tab-' + btn.dataset.tab).classList.remove('hidden');
       });
@@ -382,21 +497,22 @@
       document.getElementById('appView').classList.remove('hidden');
       document.getElementById('userBadge').textContent = `${perfil?.nome || user.email} • ${(perfil?.cargo || 'sem perfil').toUpperCase()}`;
 
+      document.getElementById('avisoSemPerfil').classList.toggle('hidden', !!perfil?.cargo);
       const isReadOnly = perfil?.cargo === 'presidente';
-      const isSemPerfil = !perfil?.cargo;
-      document.querySelectorAll('.write-only').forEach(el => el.classList.toggle('hidden', isReadOnly || isSemPerfil));
+      document.querySelectorAll('.write-only').forEach(el => el.classList.toggle('hidden', isReadOnly));
 
       await refreshAll();
     }
 
     async function refreshAll() {
-      const [a, c, ct, l, ca, cr] = await Promise.all([
+      const [a, c, ct, l, ca, cr, am] = await Promise.all([
         sb.from('atletas').select('*').order('nome_completo'),
         sb.from('contratos').select('*, atletas(nome_completo, categoria)').order('data_fim'),
         sb.from('comissao_tecnica').select('*').order('nome_completo'),
-        sb.from('lesoes').select('*, atletas(nome_completo)').order('data_lesao', { ascending: false }).limit(20),
-        sb.from('cartoes').select('*, atletas(nome_completo)').order('data_jogo', { ascending: false }).limit(20),
-        sb.from('controle_carga').select('*, atletas(nome_completo)').order('data_treino', { ascending: false }).limit(20),
+        sb.from('lesoes').select('*, atletas(nome_completo)').order('data_lesao', { ascending: false }).limit(50),
+        sb.from('cartoes').select('*, atletas(nome_completo)').order('data_jogo', { ascending: false }).limit(50),
+        sb.from('controle_carga').select('*, atletas(nome_completo)').order('data_treino', { ascending: false }).limit(50),
+        sb.from('almoxarifado').select('*').order('item')
       ]);
       atletas = a.data || [];
       contratos = c.data || [];
@@ -404,6 +520,7 @@
       lesoes = l.data || [];
       cartoes = ca.data || [];
       cargas = cr.data || [];
+      almox = am.data || [];
 
       renderKPIs();
       populateAtletaSelects();
@@ -412,15 +529,14 @@
       renderComissao();
       renderOperacao();
       renderEscalaçãoGrid();
+      renderConvocacaoAtletas();
+      renderAlmox();
     }
 
     function renderKPIs() {
       const ativos = atletas.filter(x => x.status !== 'Inativo');
       const hoje = new Date();
-      const vencendo = contratos.filter(c => {
-        const diff = (new Date(c.data_fim) - hoje) / (1000 * 60 * 60 * 24);
-        return diff <= 90;
-      });
+      const vencendo = contratos.filter(c => (new Date(c.data_fim) - hoje) / (1000 * 60 * 60 * 24) <= 90);
       document.getElementById('kpiAtletas').textContent = ativos.length;
       document.getElementById('kpiDM').textContent = atletas.filter(x => x.status === 'DM').length;
       document.getElementById('kpiSuspensos').textContent = atletas.filter(x => x.status === 'Suspenso').length;
@@ -444,26 +560,106 @@
       return `<span class="text-xs font-medium px-2 py-0.5 rounded-full ${map[status] || 'bg-slate-100'}">${status}</span>`;
     }
 
+    function setModoAtletas(modo) {
+      modoAtletas = modo;
+      document.getElementById('btnModoLista').className = modo === 'lista' ? 'px-3 py-1 text-xs font-semibold rounded bg-eci-navy text-white' : 'px-3 py-1 text-xs font-semibold rounded text-slate-600';
+      document.getElementById('btnModoCards').className = modo === 'cards' ? 'px-3 py-1 text-xs font-semibold rounded bg-eci-navy text-white' : 'px-3 py-1 text-xs font-semibold rounded text-slate-600';
+      renderAtletas();
+    }
+
     function renderAtletas() {
       const cat = document.getElementById('filtroCategoria').value;
       const lista = atletas.filter(a => !cat || a.categoria === cat);
-      document.getElementById('listaAtletas').innerHTML = lista.map(a => `
-        <div class="bg-white border border-slate-200 rounded-xl p-3 flex gap-3 items-center shadow-sm">
-          <img src="${a.foto_url || 'https://via.placeholder.com/64?text=AT'}" class="w-14 h-14 rounded-lg object-cover bg-slate-100" />
-          <div class="min-w-0 flex-1">
-            <div class="font-semibold text-sm text-eci-navy truncate">${a.nome_completo}</div>
-            <div class="text-xs text-slate-500">${a.codigo_unico} • ${a.categoria} • ${a.posicao}</div>
-            <div class="mt-1 flex items-center gap-2">
-              ${statusBadge(a.status)}
-              ${(perfilAtual?.cargo && perfilAtual?.cargo !== 'presidente') ? `
-                <select onchange="alterarStatusAtleta('${a.id}', this.value)" class="text-xs bg-slate-50 border border-slate-300 rounded px-1.5 py-0.5">
-                  ${['Apto','DM','Suspenso','Transição','Inativo'].map(s => `<option ${s===a.status?'selected':''}>${s}</option>`).join('')}
-                </select>` : ''}
-            </div>
+      const container = document.getElementById('listaAtletasContainer');
+
+      if (modoAtletas === 'lista') {
+        container.innerHTML = `
+          <div class="overflow-x-auto bg-white border border-slate-200 rounded-xl shadow-sm">
+            <table class="w-full text-sm text-left">
+              <thead class="border-b border-slate-200 bg-slate-50 text-slate-600">
+                <tr>
+                  <th class="p-3">Código</th>
+                  <th class="p-3">Nome</th>
+                  <th class="p-3">Categoria</th>
+                  <th class="p-3">Posição</th>
+                  <th class="p-3">Idade</th>
+                  <th class="p-3">Status</th>
+                  <th class="p-3">Ficha</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                ${lista.map(a => `
+                  <tr class="hover:bg-slate-50">
+                    <td class="p-3 text-slate-500">${a.codigo_unico}</td>
+                    <td class="p-3 font-semibold text-eci-navy">${a.nome_completo}</td>
+                    <td class="p-3">${a.categoria}</td>
+                    <td class="p-3">${a.posicao}</td>
+                    <td class="p-3">${calcularIdade(a.data_nascimento)} anos</td>
+                    <td class="p-3">${statusBadge(a.status)}</td>
+                    <td class="p-3"><button onclick="abrirFicha('${a.id}')" class="text-xs font-semibold text-eci-navy underline">Abrir ficha</button></td>
+                  </tr>
+                `).join('') || '<tr><td colspan="7" class="p-4 text-center text-slate-400">Nenhum atleta encontrado.</td></tr>'}
+              </tbody>
+            </table>
+          </div>`;
+      } else {
+        container.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+            ${lista.map(a => `
+              <div class="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm flex flex-col">
+                <img src="${a.foto_url || 'https://via.placeholder.com/300x200?text=ATLETA'}" class="w-full h-40 object-cover bg-slate-100" />
+                <div class="p-3 flex-1 flex flex-col justify-between space-y-2">
+                  <div>
+                    <div class="font-bold text-sm text-eci-navy truncate">${a.nome_completo}</div>
+                    <div class="text-xs text-slate-500">${a.categoria} • ${a.posicao} • ${calcularIdade(a.data_nascimento)} anos</div>
+                  </div>
+                  <div class="flex items-center justify-between pt-1">
+                    ${statusBadge(a.status)}
+                    <button onclick="abrirFicha('${a.id}')" class="text-xs font-semibold text-eci-navy underline">Ver ficha</button>
+                  </div>
+                </div>
+              </div>
+            `).join('') || '<div class="text-sm text-slate-400">Nenhum atleta encontrado.</div>'}
+          </div>`;
+      }
+    }
+
+    function abrirFicha(id) {
+      const a = atletas.find(x => x.id === id);
+      if (!a) return;
+      const cAtleta = contratos.filter(x => x.atleta_id === id);
+      const lAtleta = lesoes.filter(x => x.atleta_id === id);
+      const caAtleta = cartoes.filter(x => x.atleta_id === id);
+      document.getElementById('fichaConteudo').innerHTML = `
+        <div class="flex items-center gap-4">
+          <img src="${a.foto_url || 'https://via.placeholder.com/96?text=AT'}" class="w-20 h-20 rounded-xl object-cover bg-slate-100 border" />
+          <div>
+            <div class="text-lg font-black text-eci-navy">${a.nome_completo}</div>
+            <div class="text-xs text-slate-500">${a.codigo_unico} • ${a.categoria} • ${a.posicao} • ${calcularIdade(a.data_nascimento)} anos</div>
+            <div class="mt-1">${statusBadge(a.status)}</div>
           </div>
         </div>
-      `).join('');
+        <div class="grid grid-cols-2 gap-3 bg-slate-50 p-3 rounded-lg border border-slate-200 text-xs">
+          <div><b>Nascimento:</b> ${a.data_nascimento || '—'}</div>
+          <div><b>Camisa:</b> ${a.numero_camisa || '—'}</div>
+          <div><b>Responsável:</b> ${a.responsavel_nome || '—'}</div>
+          <div><b>Telefone:</b> ${a.responsavel_telefone || '—'}</div>
+        </div>
+        <div class="space-y-1">
+          <div class="font-bold text-eci-navy">Contratos (${cAtleta.length})</div>
+          <div class="text-xs text-slate-600">${cAtleta.map(x => `${x.tipo_vinculo} (até ${x.data_fim})`).join(' • ') || 'Sem contratos registrados.'}</div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><div class="font-bold text-eci-navy">DM / Lesões (${lAtleta.length})</div><div class="text-xs text-slate-600">${lAtleta.slice(0,3).map(x => `${x.tipo_local} (${x.restricao})`).join(', ') || 'Sem registros.'}</div></div>
+          <div><div class="font-bold text-eci-navy">Cartões (${caAtleta.length})</div><div class="text-xs text-slate-600">${caAtleta.slice(0,3).map(x => `${x.tipo_cartao} (${x.competicao})`).join(', ') || 'Sem registros.'}</div></div>
+        </div>
+        <div class="rounded-lg border border-dashed border-eci-gold bg-amber-50/50 p-3 text-xs text-slate-700">
+          <b>Avaliação Física &amp; Técnica (Metodologia 4.4):</b> será integrada na Etapa 3.
+        </div>
+      `;
+      document.getElementById('modalFicha').classList.remove('hidden');
     }
+    function fecharFicha() { document.getElementById('modalFicha').classList.add('hidden'); }
 
     async function alterarStatusAtleta(id, status) {
       const { error } = await sb.from('atletas').update({ status, updated_at: new Date().toISOString() }).eq('id', id);
@@ -653,6 +849,111 @@
         created_by: user.id
       });
       alert(error ? 'Erro: ' + error.message : 'Escalação salva.');
+    }
+
+    // CONVOCAÇÃO
+    function renderConvocacaoAtletas() {
+      const cat = document.getElementById('convCategoria').value;
+      const turma = atletas.filter(a => a.categoria === cat && a.status !== 'Inativo');
+      document.getElementById('convAtletasChecklist').innerHTML = turma.map(a => `
+        <label class="flex items-center gap-2 text-xs px-2 py-1 rounded hover:bg-white cursor-pointer">
+          <input type="checkbox" ${selecionadosConvocacao.includes(a.id) ? 'checked' : ''} onchange="toggleConvocacao('${a.id}')" />
+          <span class="font-semibold text-eci-navy">${a.nome_completo}</span>
+          <span class="text-slate-400">(${a.posicao})</span>
+        </label>
+      `).join('') || '<div class="text-xs text-slate-400 p-2">Sem atletas nessa categoria.</div>';
+      atualizarPreviewConvocacao();
+    }
+
+    function toggleConvocacao(id) {
+      selecionadosConvocacao = selecionadosConvocacao.includes(id)
+        ? selecionadosConvocacao.filter(x => x !== id)
+        : [...selecionadosConvocacao, id];
+      atualizarPreviewConvocacao();
+    }
+
+    function carregarArteConvocacao(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        convArteUrl = reader.result;
+        document.getElementById('convocacaoPrintArea').style.backgroundImage = `url('${convArteUrl}')`;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function atualizarPreviewConvocacao() {
+      document.getElementById('prevCat').textContent = document.getElementById('convCategoria').value.toUpperCase();
+      document.getElementById('prevAdv').textContent = document.getElementById('convAdversario').value || '—';
+      document.getElementById('prevData').textContent = document.getElementById('convData').value || '—';
+      document.getElementById('prevHora').textContent = document.getElementById('convHora').value || '—';
+      document.getElementById('prevLocal').textContent = document.getElementById('convLocal').value || '—';
+      document.getElementById('prevTreinador').textContent = document.getElementById('convTreinador').value || '—';
+
+      const lista = atletas.filter(a => selecionadosConvocacao.includes(a.id));
+      document.getElementById('prevListaAtletas').innerHTML = lista.map((a, i) => `
+        <div class="bg-black/30 border border-white/15 rounded px-2.5 py-1.5 flex items-center justify-between">
+          <span>${i + 1}. ${a.nome_completo}</span>
+          <span class="text-[11px] text-eci-gold">${a.posicao}</span>
+        </div>
+      `).join('') || '<div class="text-xs text-slate-300">Selecione os atletas ao lado para montar a arte.</div>';
+    }
+
+    async function salvarConvocacao() {
+      const { data: { user } } = await sb.auth.getUser();
+      const { error } = await sb.from('convocacoes').insert({
+        categoria: document.getElementById('convCategoria').value,
+        adversario: document.getElementById('convAdversario').value || 'Amistoso',
+        data_jogo: document.getElementById('convData').value || new Date().toISOString().slice(0,10),
+        hora_jogo: document.getElementById('convHora').value || null,
+        local_jogo: document.getElementById('convLocal').value || null,
+        treinador: document.getElementById('convTreinador').value || null,
+        atletas_ids: selecionadosConvocacao,
+        created_by: user?.id || null
+      });
+      alert(error ? 'Erro: ' + error.message : 'Convocação salva no banco.');
+    }
+
+    // ALMOXARIFADO
+    document.getElementById('formAlmox').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const qtd = Number(fd.get('quantidade_inicial'));
+      const { error } = await sb.from('almoxarifado').insert({
+        item: fd.get('item').trim(),
+        categoria: fd.get('categoria'),
+        quantidade_inicial: qtd,
+        quantidade_atual: qtd,
+        estoque_minimo: Number(fd.get('estoque_minimo') || 0)
+      });
+      if (error) return alert('Erro: ' + error.message);
+      e.target.reset();
+      await refreshAll();
+    });
+
+    async function moverEstoque(id, atual, delta) {
+      const novo = Math.max(0, atual + delta);
+      const { error } = await sb.from('almoxarifado').update({ quantidade_atual: novo, updated_at: new Date().toISOString() }).eq('id', id);
+      if (error) return alert('Erro: ' + error.message);
+      await refreshAll();
+    }
+
+    function renderAlmox() {
+      document.getElementById('tabelaAlmox').innerHTML = almox.map(m => {
+        const baixo = m.quantidade_atual <= m.estoque_minimo;
+        return `<tr>
+          <td class="p-3 font-semibold text-eci-navy">${m.item}</td>
+          <td class="p-3 text-slate-500">${m.categoria}</td>
+          <td class="p-3">${m.quantidade_inicial}</td>
+          <td class="p-3 font-bold">${m.quantidade_atual}</td>
+          <td class="p-3">${baixo ? '<span class="text-xs px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-semibold">Baixo</span>' : '<span class="text-xs px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold">OK</span>'}</td>
+          <td class="p-3 flex gap-1">
+            <button onclick="moverEstoque('${m.id}', ${m.quantidade_atual}, -1)" class="px-2 py-0.5 rounded bg-slate-200 hover:bg-slate-300 text-xs font-bold">-1</button>
+            <button onclick="moverEstoque('${m.id}', ${m.quantidade_atual}, 1)" class="px-2 py-0.5 rounded bg-eci-navy text-white hover:bg-eci-navyDark text-xs font-bold">+1</button>
+          </td>
+        </tr>`;
+      }).join('') || '<tr><td colspan="6" class="p-4 text-center text-slate-400">Nenhum item no almoxarifado.</td></tr>';
     }
 
     async function importarCSV() {
