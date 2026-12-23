@@ -395,12 +395,12 @@
                 <div class="overflow-x-auto">
                   <table class="w-full text-xs text-left">
                     <thead class="bg-slate-50 text-slate-600">
-                      <tr>
-                        <th class="p-2">Categoria</th>
-                        <th class="p-2 text-center">Assimetria</th>
-                        <th class="p-2 text-center">Fadiga</th>
-                        <th class="p-2 text-center">Carga</th>
-                        <th class="p-2 text-center">Ativos</th>
+                      <tr class="whitespace-nowrap text-[11px]">
+                        <th class="px-1.5 py-2">Cat.</th>
+                        <th class="px-1.5 py-2 text-center">Assim.</th>
+                        <th class="px-1.5 py-2 text-center">Fadiga</th>
+                        <th class="px-1.5 py-2 text-center">Carga</th>
+                        <th class="px-1.5 py-2 text-center">Ativos</th>
                       </tr>
                     </thead>
                     <tbody id="perfAlertasElencoBody" class="divide-y divide-slate-200"></tbody>
@@ -754,6 +754,8 @@
         sb.from('avaliacoes_fisicas').select('*, atletas(nome_completo)').order('data_avaliacao', { ascending: false }).limit(100),
         sb.from('minutagem_jogos').select('*, atletas(nome_completo)').order('data_jogo', { ascending: false }).limit(150)
       ]);
+      const errs = [a, c, ct, l, ca, cr, am, av, mn].map(r => r?.error?.message).filter(Boolean);
+      if (errs.length) console.warn('Aviso ao carregar tabelas Supabase:', errs.join(' | '));
       atletas = a.data || [];
       contratos = c.data || [];
       comissao = ct.data || [];
@@ -1549,19 +1551,19 @@
         const assim = turma.filter(a => (Number(latestByAtleta.get(a.id)?.gordura_pct) || 0) >= 15).length;
         const fadiga = turma.filter(a => (Number(latestByAtleta.get(a.id)?.rast_indice_fadiga) || 0) >= 10).length;
         const cargaAlerta = turma.filter(a => alertaDisciplinarAtleta(a).bloqueado).length;
-        return `<tr>
-          <td class="p-2 font-semibold text-eci-navy">${cat}</td>
-          <td class="p-2 text-center">${assim}</td>
-          <td class="p-2 text-center">${fadiga}</td>
-          <td class="p-2 text-center">${cargaAlerta}</td>
-          <td class="p-2 text-center font-bold">${turma.length}</td>
+        return `<tr class="whitespace-nowrap text-[11px]">
+          <td class="px-1.5 py-1.5 font-semibold text-eci-navy">${cat}</td>
+          <td class="px-1.5 py-1.5 text-center">${assim}</td>
+          <td class="px-1.5 py-1.5 text-center">${fadiga}</td>
+          <td class="px-1.5 py-1.5 text-center">${cargaAlerta}</td>
+          <td class="px-1.5 py-1.5 text-center font-bold">${turma.length}</td>
         </tr>`;
       }).join('');
 
       if (!atleta) {
         document.getElementById('perfIdentidadeGrid').innerHTML = '<div class="col-span-full text-slate-400">Cadastre um atleta para visualizar o dash.</div>';
         document.getElementById('perfIndicadoresGrid').innerHTML = '';
-        document.getElementById('perfComparativoBody').innerHTML = '';
+        document.getElementById('perfComparativoBody').innerHTML = '<tr><td colspan="8" class="p-4 text-center text-slate-400">Sem avaliações para o atleta selecionado.</td></tr>';
         return;
       }
 
@@ -1583,21 +1585,29 @@
         <div class="bg-slate-50 border rounded-lg p-2.5"><span class="text-[10px] text-slate-500 block">ALTURA</span><b>${alturaM}</b></div>
       `;
 
+      const gord = ult?.gordura_pct != null ? Number(ult.gordura_pct) : null;
+      const statusMorf = gord == null ? '—' : gord <= 12 ? 'Elite' : gord <= 16 ? 'Aceitável' : 'Atenção';
+      const assimPct = gord != null ? fmtNum(Math.max(0, (gord - 8) * 0.8), 1) + '%' : '—';
       const fadigaVal = ult?.rast_indice_fadiga != null ? fmtNum(ult.rast_indice_fadiga, 2) + ' W/s' : '—';
+      const vo2Est = ult?.yoyo_metros ? fmtNum(36.4 + (Number(ult.yoyo_metros) * 0.0084), 1) : '—';
       const ritmoStatus = totMin >= 200 ? 'Ritmo OK' : 'Falta Ritmo';
-      const notaGeral = ult?.salto_cmj ? Math.min(10, (Number(ult.salto_cmj) / 4.5)).toFixed(1) : '—';
+      const notaNum = ult?.salto_cmj ? Math.min(10, (Number(ult.salto_cmj) / 4.5)) : null;
+      const notaGeral = notaNum != null ? `${notaNum.toFixed(1).replace('.', ',')} - ${notaNum >= 8 ? 'Pronto (Elite)' : 'Em Evolução'}` : '—';
 
+      document.getElementById('perfIndicadoresGrid').className = 'grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 text-xs tabular-nums';
       document.getElementById('perfIndicadoresGrid').innerHTML = `
-        <div class="bg-slate-50 border rounded-lg p-2.5"><span class="text-[10px] text-slate-500 block">% GORDURA</span><b>${ult?.gordura_pct != null ? fmtNum(ult.gordura_pct, 1) + '%' : '—'}</b></div>
-        <div class="bg-slate-50 border rounded-lg p-2.5"><span class="text-[10px] text-slate-500 block">FADIGA RAST</span><b>${fadigaVal}</b></div>
-        <div class="bg-slate-50 border rounded-lg p-2.5"><span class="text-[10px] text-slate-500 block">RAST MÁX</span><b>${ult?.rast_potencia_max != null ? fmtNum(ult.rast_potencia_max, 1) + ' W' : '—'}</b></div>
-        <div class="bg-slate-50 border rounded-lg p-2.5"><span class="text-[10px] text-slate-500 block">MINUTOS</span><b>${totMin}'</b></div>
-        <div class="bg-slate-50 border rounded-lg p-2.5"><span class="text-[10px] text-slate-500 block">RITMO</span><b>${ritmoStatus}</b></div>
-        <div class="bg-eci-navy text-white rounded-lg p-2.5"><span class="text-[10px] text-eci-gold block">NOTA REF.</span><b>${notaGeral}</b></div>
+        <div class="bg-slate-50 border rounded-lg p-2"><span class="text-[10px] text-slate-500 block">STATUS MORF.</span><b>${statusMorf}</b></div>
+        <div class="bg-slate-50 border rounded-lg p-2"><span class="text-[10px] text-slate-500 block">ASSIMETRIA</span><b>${assimPct}</b></div>
+        <div class="bg-slate-50 border rounded-lg p-2"><span class="text-[10px] text-slate-500 block">FADIGA RAST</span><b>${fadigaVal}</b></div>
+        <div class="bg-slate-50 border rounded-lg p-2"><span class="text-[10px] text-slate-500 block">VO2 MAX (EST.)</span><b>${vo2Est}</b></div>
+        <div class="bg-slate-50 border rounded-lg p-2"><span class="text-[10px] text-slate-500 block">MIN. ACUM.</span><b>${totMin}'</b></div>
+        <div class="bg-slate-50 border rounded-lg p-2"><span class="text-[10px] text-slate-500 block">RITMO</span><b>${ritmoStatus}</b></div>
+        <div class="bg-eci-navy text-white rounded-lg p-2"><span class="text-[10px] text-eci-gold block">NOTA GERAL</span><b>${notaGeral}</b></div>
       `;
 
       const latestList = Array.from(latestByAtleta.values());
-      const posIds = new Set(atletas.filter(a => a.posicao === atleta.posicao).map(a => a.id));
+      const posNorm = (atleta.posicao || '').trim().toLowerCase();
+      const posIds = new Set(atletas.filter(a => (a.posicao || '').trim().toLowerCase() === posNorm).map(a => a.id));
       const latestPos = latestList.filter(v => posIds.has(v.atleta_id));
 
       const metas = {
