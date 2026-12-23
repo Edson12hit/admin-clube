@@ -133,7 +133,6 @@
 
       <main class="flex-1 min-w-0 p-4 md:p-6 max-w-6xl w-full mx-auto space-y-6">
 
-
         <!-- Aviso se sem perfil -->
         <div id="avisoSemPerfil" class="hidden rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
           Sua conta ainda não possui cargo vinculado em <code>perfis</code>. Os formulários podem ficar ocultos/bloqueados até definirmos as permissões na Etapa 4.
@@ -364,107 +363,194 @@
 
         <!-- PERFORMANCE 4.4 & MINUTAGEM (ETAPA 3 COMPLETA) -->
         <section id="tab-performance" class="tab-panel hidden space-y-6">
-          <div class="border-l-4 border-eci-gold pl-3">
-            <h2 class="text-lg font-bold text-eci-navy">Performance 4.4 — Avaliações Físicas, RAST e Minutagem</h2>
-            <p class="text-xs text-slate-600">Cadastre os testes com cálculo automático de potência do RAST (35m) e acompanhe minutos, gols, assistências e cartões por jogo.</p>
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="border-l-4 border-eci-gold pl-3">
+              <h2 class="text-lg font-bold text-eci-navy">Performance 4.4 — Avaliações Físicas, RAST e Minutagem</h2>
+              <p class="text-xs text-slate-600">Alternar entre o Dash do Atleta (comparativo sem gráficos pesados) e o lançamento de testes/jogos.</p>
+            </div>
+            <div class="inline-flex rounded-lg border border-slate-300 bg-white p-1 shadow-sm">
+              <button type="button" id="btnSubPerfDash" onclick="setSubPerf('dash')" class="px-3 py-1.5 text-xs font-bold rounded-md bg-eci-navy text-white">Dash do Atleta</button>
+              <button type="button" id="btnSubPerfLanc" onclick="setSubPerf('lanc')" class="px-3 py-1.5 text-xs font-semibold rounded-md text-slate-600 hover:bg-slate-100">Lançamentos (Testes &amp; Jogos)</button>
+            </div>
           </div>
 
-          <!-- FORM AVALIAÇÃO FÍSICA + RAST -->
-          <form id="formAvaliacao" class="write-only bg-white border border-slate-200 rounded-xl p-4 space-y-4 shadow-sm">
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
-              <h3 class="font-bold text-sm text-eci-navy">Nova Avaliação Física / Antropometria / RAST</h3>
-              <button type="button" onclick="calcularRAST()" class="rounded-md bg-eci-gold hover:bg-eci-goldHover text-eci-navyDark px-3 py-1.5 text-xs font-bold">Calcular RAST Automático</button>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
-              <select name="atleta_id" class="atleta-select rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm" required></select>
-              <input name="data_avaliacao" type="date" required class="rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm" />
-              <select name="categoria" class="rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm">
-                <option>Sub-13</option><option>Sub-14</option><option>Sub-15</option><option>Sub-17</option><option>Sub-20</option>
-              </select>
-              <input name="massa_corporal_kg" id="avMassa" type="number" step="0.01" placeholder="Massa corporal (kg)" class="rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm" />
+          <!-- SUB-ABA: DASH DO ATLETA -->
+          <div id="perfSubDash" class="space-y-5">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+              <div class="lg:col-span-8 bg-white border border-slate-200 rounded-xl p-4 shadow-sm space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
+                  <div class="flex-1 min-w-[220px]">
+                    <label for="perfAtletaSelect" class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Atleta Selecionado</label>
+                    <select id="perfAtletaSelect" onchange="renderPerfDash()" class="w-full rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm font-semibold text-eci-navy"></select>
+                  </div>
+                  <div id="perfMetaResumo" class="text-xs text-slate-600"></div>
+                </div>
 
-              <input name="estatura_cm" type="number" step="0.01" placeholder="Estatura (cm)" class="rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm" />
-              <input name="envergadura_cm" type="number" step="0.01" placeholder="Envergadura (cm)" class="rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm" />
-              <input name="gordura_pct" type="number" step="0.01" placeholder="% Gordura" class="rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm" />
-              <input name="salto_cmj" type="number" step="0.01" placeholder="Salto CMJ (cm)" class="rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm" />
-
-              <input name="sprint_10m" type="number" step="0.001" placeholder="Sprint 10m (s)" class="rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm" />
-              <input name="sprint_30m" type="number" step="0.001" placeholder="Sprint 30m (s)" class="rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm" />
-              <input name="t_test" type="number" step="0.001" placeholder="T-Test (s)" class="rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm" />
-              <input name="yoyo_metros" type="number" placeholder="Yo-Yo (m)" class="rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm" />
-            </div>
-
-            <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 space-y-2">
-              <div class="text-xs font-bold text-eci-navy">RAST — 6 tiros de 35m (segundos)</div>
-              <div class="grid grid-cols-2 sm:grid-cols-6 gap-2">
-                <input name="rast_t1" id="rast_t1" type="number" step="0.001" placeholder="T1 (s)" class="rounded-md bg-white border border-slate-300 px-2 py-1.5 text-xs" />
-                <input name="rast_t2" id="rast_t2" type="number" step="0.001" placeholder="T2 (s)" class="rounded-md bg-white border border-slate-300 px-2 py-1.5 text-xs" />
-                <input name="rast_t3" id="rast_t3" type="number" step="0.001" placeholder="T3 (s)" class="rounded-md bg-white border border-slate-300 px-2 py-1.5 text-xs" />
-                <input name="rast_t4" id="rast_t4" type="number" step="0.001" placeholder="T4 (s)" class="rounded-md bg-white border border-slate-300 px-2 py-1.5 text-xs" />
-                <input name="rast_t5" id="rast_t5" type="number" step="0.001" placeholder="T5 (s)" class="rounded-md bg-white border border-slate-300 px-2 py-1.5 text-xs" />
-                <input name="rast_t6" id="rast_t6" type="number" step="0.001" placeholder="T6 (s)" class="rounded-md bg-white border border-slate-300 px-2 py-1.5 text-xs" />
+                <div id="perfIdentidadeGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs"></div>
+                <div id="perfIndicadoresGrid" class="grid grid-cols-2 sm:grid-cols-6 gap-2 text-xs"></div>
               </div>
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
-                <input name="rast_potencia_max" id="rast_potencia_max" type="number" step="0.01" placeholder="Pot. Máx (W)" class="rounded-md bg-white border border-slate-300 px-2 py-1.5 text-xs" />
-                <input name="rast_potencia_min" id="rast_potencia_min" type="number" step="0.01" placeholder="Pot. Mín (W)" class="rounded-md bg-white border border-slate-300 px-2 py-1.5 text-xs" />
-                <input name="rast_potencia_media" id="rast_potencia_media" type="number" step="0.01" placeholder="Pot. Média (W)" class="rounded-md bg-white border border-slate-300 px-2 py-1.5 text-xs" />
-                <input name="rast_indice_fadiga" id="rast_indice_fadiga" type="number" step="0.01" placeholder="Índice Fadiga (W/s)" class="rounded-md bg-white border border-slate-300 px-2 py-1.5 text-xs" />
+
+              <div class="lg:col-span-4 bg-white border border-slate-200 rounded-xl p-4 shadow-sm space-y-2">
+                <div class="text-xs font-bold uppercase text-eci-navy border-b border-slate-200 pb-2">Alertas do Elenco (Risco / Atenção)</div>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-xs text-left">
+                    <thead class="bg-slate-50 text-slate-600">
+                      <tr>
+                        <th class="p-2">Categoria</th>
+                        <th class="p-2 text-center">Assimetria</th>
+                        <th class="p-2 text-center">Fadiga</th>
+                        <th class="p-2 text-center">Carga</th>
+                        <th class="p-2 text-center">Ativos</th>
+                      </tr>
+                    </thead>
+                    <tbody id="perfAlertasElencoBody" class="divide-y divide-slate-200"></tbody>
+                  </table>
+                </div>
               </div>
             </div>
 
-            <div class="flex flex-wrap gap-3">
-              <input name="observacoes" placeholder="Observações da avaliação" class="flex-1 min-w-[200px] rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm" />
-              <button type="submit" class="rounded-md bg-eci-navy hover:bg-eci-navyDark text-white px-6 py-2 text-sm font-semibold">Salvar Avaliação</button>
-            </div>
-          </form>
-
-          <!-- FORM MINUTAGEM EM JOGOS -->
-          <form id="formMinutagem" class="write-only bg-white border border-slate-200 rounded-xl p-4 space-y-3 shadow-sm">
-            <h3 class="font-bold text-sm text-eci-navy border-b border-slate-200 pb-2">Registrar Minutagem &amp; Desempenho em Jogo</h3>
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
-              <select name="atleta_id" class="atleta-select rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm" required></select>
-              <select name="categoria" class="rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm">
-                <option>Sub-13</option><option>Sub-14</option><option>Sub-15</option><option>Sub-17</option><option>Sub-20</option>
-              </select>
-              <input name="data_jogo" type="date" required class="rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm" />
-              <input name="competicao" placeholder="Competição" required class="rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm" />
-              <input name="adversario" placeholder="Adversário" required class="rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm" />
-              <select name="condicao" class="rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm">
-                <option>Titular</option><option>Reserva</option>
-              </select>
-              <input name="minutos_jogados" type="number" min="0" placeholder="Minutos jogados" required class="rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm" />
-              <div class="grid grid-cols-4 gap-1.5">
-                <input name="gols" type="number" min="0" value="0" title="Gols" placeholder="G" class="rounded-md bg-slate-50 border border-slate-300 px-2 py-2 text-xs text-center" />
-                <input name="assistencias" type="number" min="0" value="0" title="Assistências" placeholder="A" class="rounded-md bg-slate-50 border border-slate-300 px-2 py-2 text-xs text-center" />
-                <input name="cartao_amarelo" type="number" min="0" max="2" value="0" title="Cartão Amarelo" placeholder="CA" class="rounded-md bg-amber-50 border border-amber-300 px-2 py-2 text-xs text-center" />
-                <input name="cartao_vermelho" type="number" min="0" max="1" value="0" title="Cartão Vermelho" placeholder="CV" class="rounded-md bg-rose-50 border border-rose-300 px-2 py-2 text-xs text-center" />
+            <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+              <div class="px-4 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-bold uppercase text-eci-navy">Análise Comparativa: Atleta vs. Posição vs. Elenco</span>
+                <span id="perfSampleInfo" class="text-[11px] text-slate-500"></span>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs text-left">
+                  <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                    <tr>
+                      <th class="p-3">Valência / Teste Físico</th>
+                      <th class="p-3">Atleta</th>
+                      <th class="p-3">Média Posição</th>
+                      <th class="p-3">Média Elenco</th>
+                      <th class="p-3">Dif. Posição</th>
+                      <th class="p-3">Status Comparativo</th>
+                      <th class="p-3">Meta Ref.</th>
+                      <th class="p-3">Atingimento</th>
+                    </tr>
+                  </thead>
+                  <tbody id="perfComparativoBody" class="divide-y divide-slate-200"></tbody>
+                </table>
               </div>
             </div>
-            <div class="flex flex-wrap gap-3">
-              <input name="observacoes" placeholder="Observações do jogo" class="flex-1 min-w-[200px] rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm" />
-              <button type="submit" class="rounded-md bg-eci-navy hover:bg-eci-navyDark text-white px-6 py-2 text-sm font-semibold">Salvar Minutagem</button>
-            </div>
-          </form>
 
-          <!-- TABELAS RECENTES -->
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <div class="overflow-x-auto bg-white border border-slate-200 rounded-xl shadow-sm">
-              <div class="p-3 border-b border-slate-200 font-bold text-xs text-eci-navy uppercase">Últimas Avaliações Físicas</div>
-              <table class="w-full text-xs text-left">
-                <thead class="bg-slate-50 text-slate-600">
-                  <tr><th class="p-2">Atleta</th><th class="p-2">Data</th><th class="p-2">CMJ</th><th class="p-2">30m</th><th class="p-2">RAST Máx</th></tr>
-                </thead>
-                <tbody id="tabelaAvaliacoes" class="divide-y divide-slate-200"></tbody>
-              </table>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm space-y-1">
+                <div class="text-xs font-black uppercase text-eci-navy">Potência Anaeróbia / Velocidade</div>
+                <div class="text-[11px] font-semibold text-amber-700">Aceleração &amp; Transição</div>
+                <p class="text-xs text-slate-600 leading-relaxed">Traduz a capacidade de acelerar no espaço, agredir o adversário e sustentar transições em alta intensidade.</p>
+              </div>
+              <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm space-y-1">
+                <div class="text-xs font-black uppercase text-eci-navy">Força (Potência)</div>
+                <div class="text-[11px] font-semibold text-eci-navy">Prontidão &amp; Sobrevivência</div>
+                <p class="text-xs text-slate-600 leading-relaxed">Indica se a estrutura muscular suporta a densidade de treinos e jogos sem risco excessivo de ruptura.</p>
+              </div>
+              <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm space-y-1">
+                <div class="text-xs font-black uppercase text-eci-navy">Resistência Aeróbia</div>
+                <div class="text-[11px] font-semibold text-emerald-700">Motor Aeróbio &amp; Lucidez</div>
+                <p class="text-xs text-slate-600 leading-relaxed">Sustenta o bloco de marcação estruturado e a tomada de decisão até os minutos finais.</p>
+              </div>
             </div>
-            <div class="overflow-x-auto bg-white border border-slate-200 rounded-xl shadow-sm">
-              <div class="p-3 border-b border-slate-200 font-bold text-xs text-eci-navy uppercase">Últimas Minutagens em Jogos</div>
-              <table class="w-full text-xs text-left">
-                <thead class="bg-slate-50 text-slate-600">
-                  <tr><th class="p-2">Atleta</th><th class="p-2">Jogo</th><th class="p-2">Min</th><th class="p-2">G/A</th><th class="p-2">CA/CV</th></tr>
-                </thead>
-                <tbody id="tabelaMinutagem" class="divide-y divide-slate-200"></tbody>
-              </table>
+          </div>
+
+          <!-- SUB-ABA: LANÇAMENTOS -->
+          <div id="perfSubLanc" class="hidden space-y-6">
+            <!-- FORM AVALIAÇÃO FÍSICA + RAST -->
+            <form id="formAvaliacao" class="write-only bg-white border border-slate-200 rounded-xl p-4 space-y-4 shadow-sm">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
+                <h3 class="font-bold text-sm text-eci-navy">Nova Avaliação Física / Antropometria / RAST</h3>
+                <button type="button" onclick="calcularRAST()" class="rounded-md bg-eci-gold hover:bg-eci-goldHover text-eci-navyDark px-3 py-1.5 text-xs font-bold">Calcular RAST Automático</button>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+                <select name="atleta_id" class="atleta-select rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm" required></select>
+                <input name="data_avaliacao" type="date" required class="rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm" />
+                <select name="categoria" class="rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm">
+                  <option>Sub-13</option><option>Sub-14</option><option>Sub-15</option><option>Sub-17</option><option>Sub-20</option>
+                </select>
+                <input name="massa_corporal_kg" id="avMassa" type="number" step="0.01" placeholder="Massa corporal (kg)" class="rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm" />
+
+                <input name="estatura_cm" type="number" step="0.01" placeholder="Estatura (cm)" class="rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm" />
+                <input name="envergadura_cm" type="number" step="0.01" placeholder="Envergadura (cm)" class="rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm" />
+                <input name="gordura_pct" type="number" step="0.01" placeholder="% Gordura" class="rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm" />
+                <input name="salto_cmj" type="number" step="0.01" placeholder="Salto CMJ (cm)" class="rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm" />
+
+                <input name="sprint_10m" type="number" step="0.001" placeholder="Sprint 10m (s)" class="rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm" />
+                <input name="sprint_30m" type="number" step="0.001" placeholder="Sprint 30m (s)" class="rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm" />
+                <input name="t_test" type="number" step="0.001" placeholder="T-Test (s)" class="rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm" />
+                <input name="yoyo_metros" type="number" placeholder="Yo-Yo (m)" class="rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm" />
+              </div>
+
+              <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 space-y-2">
+                <div class="text-xs font-bold text-eci-navy">RAST — 6 tiros de 35m (segundos)</div>
+                <div class="grid grid-cols-2 sm:grid-cols-6 gap-2">
+                  <input name="rast_t1" id="rast_t1" type="number" step="0.001" placeholder="T1 (s)" class="rounded-md bg-white border border-slate-300 px-2 py-1.5 text-xs" />
+                  <input name="rast_t2" id="rast_t2" type="number" step="0.001" placeholder="T2 (s)" class="rounded-md bg-white border border-slate-300 px-2 py-1.5 text-xs" />
+                  <input name="rast_t3" id="rast_t3" type="number" step="0.001" placeholder="T3 (s)" class="rounded-md bg-white border border-slate-300 px-2 py-1.5 text-xs" />
+                  <input name="rast_t4" id="rast_t4" type="number" step="0.001" placeholder="T4 (s)" class="rounded-md bg-white border border-slate-300 px-2 py-1.5 text-xs" />
+                  <input name="rast_t5" id="rast_t5" type="number" step="0.001" placeholder="T5 (s)" class="rounded-md bg-white border border-slate-300 px-2 py-1.5 text-xs" />
+                  <input name="rast_t6" id="rast_t6" type="number" step="0.001" placeholder="T6 (s)" class="rounded-md bg-white border border-slate-300 px-2 py-1.5 text-xs" />
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+                  <input name="rast_potencia_max" id="rast_potencia_max" type="number" step="0.01" placeholder="Pot. Máx (W)" class="rounded-md bg-white border border-slate-300 px-2 py-1.5 text-xs" />
+                  <input name="rast_potencia_min" id="rast_potencia_min" type="number" step="0.01" placeholder="Pot. Mín (W)" class="rounded-md bg-white border border-slate-300 px-2 py-1.5 text-xs" />
+                  <input name="rast_potencia_media" id="rast_potencia_media" type="number" step="0.01" placeholder="Pot. Média (W)" class="rounded-md bg-white border border-slate-300 px-2 py-1.5 text-xs" />
+                  <input name="rast_indice_fadiga" id="rast_indice_fadiga" type="number" step="0.01" placeholder="Índice Fadiga (W/s)" class="rounded-md bg-white border border-slate-300 px-2 py-1.5 text-xs" />
+                </div>
+              </div>
+
+              <div class="flex flex-wrap gap-3">
+                <input name="observacoes" placeholder="Observações da avaliação" class="flex-1 min-w-[200px] rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm" />
+                <button type="submit" class="rounded-md bg-eci-navy hover:bg-eci-navyDark text-white px-6 py-2 text-sm font-semibold">Salvar Avaliação</button>
+              </div>
+            </form>
+
+            <!-- FORM MINUTAGEM EM JOGOS -->
+            <form id="formMinutagem" class="write-only bg-white border border-slate-200 rounded-xl p-4 space-y-3 shadow-sm">
+              <h3 class="font-bold text-sm text-eci-navy border-b border-slate-200 pb-2">Registrar Minutagem &amp; Desempenho em Jogo</h3>
+              <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+                <select name="atleta_id" class="atleta-select rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm" required></select>
+                <select name="categoria" class="rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm">
+                  <option>Sub-13</option><option>Sub-14</option><option>Sub-15</option><option>Sub-17</option><option>Sub-20</option>
+                </select>
+                <input name="data_jogo" type="date" required class="rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm" />
+                <input name="competicao" placeholder="Competição" required class="rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm" />
+                <input name="adversario" placeholder="Adversário" required class="rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm" />
+                <select name="condicao" class="rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm">
+                  <option>Titular</option><option>Reserva</option>
+                </select>
+                <input name="minutos_jogados" type="number" min="0" placeholder="Minutos jogados" required class="rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm" />
+                <div class="grid grid-cols-4 gap-1.5">
+                  <input name="gols" type="number" min="0" value="0" title="Gols" placeholder="G" class="rounded-md bg-slate-50 border border-slate-300 px-2 py-2 text-xs text-center" />
+                  <input name="assistencias" type="number" min="0" value="0" title="Assistências" placeholder="A" class="rounded-md bg-slate-50 border border-slate-300 px-2 py-2 text-xs text-center" />
+                  <input name="cartao_amarelo" type="number" min="0" max="2" value="0" title="Cartão Amarelo" placeholder="CA" class="rounded-md bg-amber-50 border border-amber-300 px-2 py-2 text-xs text-center" />
+                  <input name="cartao_vermelho" type="number" min="0" max="1" value="0" title="Cartão Vermelho" placeholder="CV" class="rounded-md bg-rose-50 border border-rose-300 px-2 py-2 text-xs text-center" />
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-3">
+                <input name="observacoes" placeholder="Observações do jogo" class="flex-1 min-w-[200px] rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm" />
+                <button type="submit" class="rounded-md bg-eci-navy hover:bg-eci-navyDark text-white px-6 py-2 text-sm font-semibold">Salvar Minutagem</button>
+              </div>
+            </form>
+
+            <!-- TABELAS RECENTES -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <div class="overflow-x-auto bg-white border border-slate-200 rounded-xl shadow-sm">
+                <div class="p-3 border-b border-slate-200 font-bold text-xs text-eci-navy uppercase">Últimas Avaliações Físicas</div>
+                <table class="w-full text-xs text-left">
+                  <thead class="bg-slate-50 text-slate-600">
+                    <tr><th class="p-2">Atleta</th><th class="p-2">Data</th><th class="p-2">CMJ</th><th class="p-2">30m</th><th class="p-2">RAST Máx</th></tr>
+                  </thead>
+                  <tbody id="tabelaAvaliacoes" class="divide-y divide-slate-200"></tbody>
+                </table>
+              </div>
+              <div class="overflow-x-auto bg-white border border-slate-200 rounded-xl shadow-sm">
+                <div class="p-3 border-b border-slate-200 font-bold text-xs text-eci-navy uppercase">Últimas Minutagens em Jogos</div>
+                <table class="w-full text-xs text-left">
+                  <thead class="bg-slate-50 text-slate-600">
+                    <tr><th class="p-2">Atleta</th><th class="p-2">Jogo</th><th class="p-2">Min</th><th class="p-2">G/A</th><th class="p-2">CA/CV</th></tr>
+                  </thead>
+                  <tbody id="tabelaMinutagem" class="divide-y divide-slate-200"></tbody>
+                </table>
+              </div>
             </div>
           </div>
         </section>
@@ -723,6 +809,13 @@
       const opts = atletas.map(a => `<option value="${a.id}">${a.codigo_unico} — ${a.nome_completo} (${a.categoria})</option>`).join('');
       document.getElementById('contratoAtletaSelect').innerHTML = opts;
       document.querySelectorAll('.atleta-select').forEach(s => s.innerHTML = opts);
+      const perfSel = document.getElementById('perfAtletaSelect');
+      if (perfSel) {
+        const prev = perfSel.value;
+        perfSel.innerHTML = opts;
+        if (prev && atletas.some(a => a.id === prev)) perfSel.value = prev;
+      }
+      renderPerfDash();
     }
 
     function statusBadge(status) {
@@ -1415,6 +1508,146 @@
 
       log.textContent = `Importados: ${ok}\nErros: ${erros.length}\n${erros.join('\n')}`;
       await refreshAll();
+    }
+
+    function setSubPerf(modo) {
+      const isDash = modo === 'dash';
+      document.getElementById('perfSubDash').classList.toggle('hidden', !isDash);
+      document.getElementById('perfSubLanc').classList.toggle('hidden', isDash);
+      document.getElementById('btnSubPerfDash').className = isDash
+        ? 'px-3 py-1.5 text-xs font-bold rounded-md bg-eci-navy text-white'
+        : 'px-3 py-1.5 text-xs font-semibold rounded-md text-slate-600 hover:bg-slate-100';
+      document.getElementById('btnSubPerfLanc').className = !isDash
+        ? 'px-3 py-1.5 text-xs font-bold rounded-md bg-eci-navy text-white'
+        : 'px-3 py-1.5 text-xs font-semibold rounded-md text-slate-600 hover:bg-slate-100';
+      if (isDash) renderPerfDash();
+    }
+
+    function avg(arr) {
+      const nums = arr.map(Number).filter(n => Number.isFinite(n));
+      if (!nums.length) return null;
+      return nums.reduce((a, b) => a + b, 0) / nums.length;
+    }
+
+    function fmtNum(v, dec = 2) {
+      return v == null || !Number.isFinite(Number(v)) ? '—' : Number(v).toFixed(dec);
+    }
+
+    function renderPerfDash() {
+      const sel = document.getElementById('perfAtletaSelect');
+      if (!sel) return;
+      const atleta = atletas.find(a => a.id === sel.value) || atletas[0];
+      const cats = ['Sub-13', 'Sub-14', 'Sub-15', 'Sub-17', 'Sub-20'];
+
+      const latestByAtleta = new Map();
+      avaliacoesFisicas.forEach(av => {
+        if (!latestByAtleta.has(av.atleta_id)) latestByAtleta.set(av.atleta_id, av);
+      });
+
+      document.getElementById('perfAlertasElencoBody').innerHTML = cats.map(cat => {
+        const turma = atletas.filter(a => a.categoria === cat && a.status !== 'Inativo');
+        const assim = turma.filter(a => (Number(latestByAtleta.get(a.id)?.gordura_pct) || 0) >= 15).length;
+        const fadiga = turma.filter(a => (Number(latestByAtleta.get(a.id)?.rast_indice_fadiga) || 0) >= 10).length;
+        const cargaAlerta = turma.filter(a => alertaDisciplinarAtleta(a).bloqueado).length;
+        return `<tr>
+          <td class="p-2 font-semibold text-eci-navy">${cat}</td>
+          <td class="p-2 text-center">${assim}</td>
+          <td class="p-2 text-center">${fadiga}</td>
+          <td class="p-2 text-center">${cargaAlerta}</td>
+          <td class="p-2 text-center font-bold">${turma.length}</td>
+        </tr>`;
+      }).join('');
+
+      if (!atleta) {
+        document.getElementById('perfIdentidadeGrid').innerHTML = '<div class="col-span-full text-slate-400">Cadastre um atleta para visualizar o dash.</div>';
+        document.getElementById('perfIndicadoresGrid').innerHTML = '';
+        document.getElementById('perfComparativoBody').innerHTML = '';
+        return;
+      }
+
+      const avAtleta = avaliacoesFisicas.filter(x => x.atleta_id === atleta.id);
+      const ult = avAtleta[0] || null;
+      const mnAtleta = minutagemJogos.filter(x => x.atleta_id === atleta.id);
+      const totMin = mnAtleta.reduce((s, m) => s + (Number(m.minutos_jogados) || 0), 0);
+
+      const idade = calcularIdade(atleta.data_nascimento);
+      const alturaM = ult?.estatura_cm ? (Number(ult.estatura_cm) / 100).toFixed(2) + ' m' : '—';
+      const pesoKg = ult?.massa_corporal_kg ? fmtNum(ult.massa_corporal_kg, 1) + ' kg' : '—';
+
+      document.getElementById('perfMetaResumo').innerHTML = `Avaliações: <b>${avAtleta.length}</b> • Jogos: <b>${mnAtleta.length}</b>`;
+      document.getElementById('perfIdentidadeGrid').innerHTML = `
+        <div class="bg-slate-50 border rounded-lg p-2.5"><span class="text-[10px] text-slate-500 block">IDADE</span><b>${idade} anos</b></div>
+        <div class="bg-slate-50 border rounded-lg p-2.5"><span class="text-[10px] text-slate-500 block">POSIÇÃO</span><b>${atleta.posicao || '—'}</b></div>
+        <div class="bg-slate-50 border rounded-lg p-2.5"><span class="text-[10px] text-slate-500 block">CATEGORIA</span><b>${atleta.categoria || '—'}</b></div>
+        <div class="bg-slate-50 border rounded-lg p-2.5"><span class="text-[10px] text-slate-500 block">PESO</span><b>${pesoKg}</b></div>
+        <div class="bg-slate-50 border rounded-lg p-2.5"><span class="text-[10px] text-slate-500 block">ALTURA</span><b>${alturaM}</b></div>
+      `;
+
+      const fadigaVal = ult?.rast_indice_fadiga != null ? fmtNum(ult.rast_indice_fadiga, 2) + ' W/s' : '—';
+      const ritmoStatus = totMin >= 200 ? 'Ritmo OK' : 'Falta Ritmo';
+      const notaGeral = ult?.salto_cmj ? Math.min(10, (Number(ult.salto_cmj) / 4.5)).toFixed(1) : '—';
+
+      document.getElementById('perfIndicadoresGrid').innerHTML = `
+        <div class="bg-slate-50 border rounded-lg p-2.5"><span class="text-[10px] text-slate-500 block">% GORDURA</span><b>${ult?.gordura_pct != null ? fmtNum(ult.gordura_pct, 1) + '%' : '—'}</b></div>
+        <div class="bg-slate-50 border rounded-lg p-2.5"><span class="text-[10px] text-slate-500 block">FADIGA RAST</span><b>${fadigaVal}</b></div>
+        <div class="bg-slate-50 border rounded-lg p-2.5"><span class="text-[10px] text-slate-500 block">RAST MÁX</span><b>${ult?.rast_potencia_max != null ? fmtNum(ult.rast_potencia_max, 1) + ' W' : '—'}</b></div>
+        <div class="bg-slate-50 border rounded-lg p-2.5"><span class="text-[10px] text-slate-500 block">MINUTOS</span><b>${totMin}'</b></div>
+        <div class="bg-slate-50 border rounded-lg p-2.5"><span class="text-[10px] text-slate-500 block">RITMO</span><b>${ritmoStatus}</b></div>
+        <div class="bg-eci-navy text-white rounded-lg p-2.5"><span class="text-[10px] text-eci-gold block">NOTA REF.</span><b>${notaGeral}</b></div>
+      `;
+
+      const latestList = Array.from(latestByAtleta.values());
+      const posIds = new Set(atletas.filter(a => a.posicao === atleta.posicao).map(a => a.id));
+      const latestPos = latestList.filter(v => posIds.has(v.atleta_id));
+
+      const metas = {
+        sprint_10m: 1.80,
+        sprint_30m: 4.30,
+        t_test: 10.50,
+        salto_cmj: 40.0,
+        yoyo_metros: 1600,
+        minutos: 200
+      };
+
+      const rows = [
+        { label: 'Sprint 10m (s)', val: ult?.sprint_10m, pos: avg(latestPos.map(x => x.sprint_10m)), el: avg(latestList.map(x => x.sprint_10m)), meta: metas.sprint_10m, menorMelhor: true, dec: 2 },
+        { label: 'Sprint 30m (s)', val: ult?.sprint_30m, pos: avg(latestPos.map(x => x.sprint_30m)), el: avg(latestList.map(x => x.sprint_30m)), meta: metas.sprint_30m, menorMelhor: true, dec: 2 },
+        { label: 'T-Test Agilidade (s)', val: ult?.t_test, pos: avg(latestPos.map(x => x.t_test)), el: avg(latestList.map(x => x.t_test)), meta: metas.t_test, menorMelhor: true, dec: 2 },
+        { label: 'Salto Vertical CMJ (cm)', val: ult?.salto_cmj, pos: avg(latestPos.map(x => x.salto_cmj)), el: avg(latestList.map(x => x.salto_cmj)), meta: metas.salto_cmj, menorMelhor: false, dec: 1 },
+        { label: 'Yo-Yo Test (m)', val: ult?.yoyo_metros, pos: avg(latestPos.map(x => x.yoyo_metros)), el: avg(latestList.map(x => x.yoyo_metros)), meta: metas.yoyo_metros, menorMelhor: false, dec: 0 },
+        { label: 'Minutagem Acumulada (min)', val: totMin, pos: avg(atletas.filter(a => a.posicao === atleta.posicao).map(a => minutagemJogos.filter(m => m.atleta_id === a.id).reduce((s, m) => s + (Number(m.minutos_jogados) || 0), 0))), el: avg(atletas.map(a => minutagemJogos.filter(m => m.atleta_id === a.id).reduce((s, m) => s + (Number(m.minutos_jogados) || 0), 0))), meta: metas.minutos, menorMelhor: false, dec: 0 }
+      ];
+
+      document.getElementById('perfSampleInfo').textContent = `Amostra elenco: n=${latestList.length} • Posição (${atleta.posicao}): n=${latestPos.length}`;
+      document.getElementById('perfComparativoBody').innerHTML = rows.map(r => {
+        const hasVal = r.val != null && Number.isFinite(Number(r.val));
+        const difPos = (hasVal && r.pos != null) ? (Number(r.val) - r.pos) : null;
+        const superior = difPos != null ? (r.menorMelhor ? difPos <= 0 : difPos >= 0) : null;
+        const atingiu = hasVal ? (r.menorMelhor ? Number(r.val) <= r.meta : Number(r.val) >= r.meta) : false;
+
+        const statusBadgeHtml = superior == null
+          ? '<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">Sem base</span>'
+          : superior
+            ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold">Superior</span>'
+            : '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold">Abaixo</span>';
+
+        const metaBadgeHtml = !hasVal
+          ? '<span class="text-slate-400">Pendente</span>'
+          : atingiu
+            ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold">Na Meta</span>'
+            : '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-semibold">Déficit</span>';
+
+        return `<tr>
+          <td class="p-3 font-semibold text-eci-navy">${r.label}</td>
+          <td class="p-3 font-bold">${fmtNum(r.val, r.dec)}</td>
+          <td class="p-3">${fmtNum(r.pos, r.dec)}</td>
+          <td class="p-3">${fmtNum(r.el, r.dec)}</td>
+          <td class="p-3">${difPos == null ? '—' : (difPos > 0 ? '+' : '') + difPos.toFixed(r.dec)}</td>
+          <td class="p-3">${statusBadgeHtml}</td>
+          <td class="p-3">${fmtNum(r.meta, r.dec)}</td>
+          <td class="p-3">${metaBadgeHtml}</td>
+        </tr>`;
+      }).join('');
     }
 
     initApp();
