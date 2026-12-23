@@ -35,6 +35,8 @@
         margin: 0;
         border-radius: 0 !important;
         box-shadow: none !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
       }
     }
   </style>
@@ -118,7 +120,7 @@
         <button data-tab="convocacao" class="tab-btn whitespace-nowrap text-left px-3 py-2 rounded-md text-sm text-slate-300 hover:bg-white/10">Convocação (Arte)</button>
 
         <div class="hidden md:block text-[10px] font-bold uppercase tracking-wider text-eci-gold/80 px-2 pt-3">Performance (4.4)</div>
-        <button data-tab="performance" class="tab-btn whitespace-nowrap text-left px-3 py-2 rounded-md text-sm text-slate-300 hover:bg-white/10">Testes Físicos (Etapa 3)</button>
+        <button data-tab="performance" class="tab-btn whitespace-nowrap text-left px-3 py-2 rounded-md text-sm text-slate-300 hover:bg-white/10">Testes Físicos &amp; Minutagem</button>
 
         <div class="hidden md:block text-[10px] font-bold uppercase tracking-wider text-eci-gold/80 px-2 pt-3">Administrativo</div>
         <button data-tab="contratos" class="tab-btn whitespace-nowrap text-left px-3 py-2 rounded-md text-sm text-slate-300 hover:bg-white/10">Contratos</button>
@@ -151,7 +153,7 @@
               <div id="kpiDM" class="text-2xl font-bold text-amber-600 mt-1">0</div>
             </div>
             <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
-              <div class="text-xs text-slate-500">Suspensos</div>
+              <div class="text-xs text-slate-500">Suspensos / Alerta</div>
               <div id="kpiSuspensos" class="text-2xl font-bold text-rose-600 mt-1">0</div>
             </div>
             <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
@@ -159,6 +161,7 @@
               <div id="kpiVencendo" class="text-2xl font-bold text-eci-navy mt-1">0</div>
             </div>
           </div>
+          <div id="dashAlertasCartoes" class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm text-sm space-y-2"></div>
         </section>
 
         <!-- ATLETAS (2 MODOS + FICHA) -->
@@ -246,7 +249,7 @@
               <input name="tipo_local" placeholder="Local / tipo" required class="w-full rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm" />
               <select name="gravidade" class="w-full rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm"><option>Leve</option><option>Moderada</option><option>Grave</option></select>
               <select name="restricao" class="w-full rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm"><option>Vetado</option><option>Treino Leve</option><option>Transição</option><option>Liberado</option></select>
-              <button class="w-full rounded-md bg-amber-600 hover:bg-amber-500 text-white py-2 text-sm font-semibold">Salvar DM</button>
+              <button type="submit" class="w-full rounded-md bg-amber-600 hover:bg-amber-500 text-white py-2 text-sm font-semibold">Salvar DM</button>
             </form>
 
             <form id="formCartao" class="write-only bg-white border border-slate-200 rounded-xl p-4 space-y-2 shadow-sm">
@@ -255,7 +258,7 @@
               <input name="data_jogo" type="date" required class="w-full rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm" />
               <input name="competicao" placeholder="Competição" required class="w-full rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm" />
               <select name="tipo_cartao" class="w-full rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm"><option>Amarelo</option><option>Vermelho</option></select>
-              <button class="w-full rounded-md bg-rose-600 hover:bg-rose-500 text-white py-2 text-sm font-semibold">Salvar Cartão</button>
+              <button type="submit" class="w-full rounded-md bg-rose-600 hover:bg-rose-500 text-white py-2 text-sm font-semibold">Salvar Cartão</button>
             </form>
 
             <form id="formCarga" class="write-only bg-white border border-slate-200 rounded-xl p-4 space-y-2 shadow-sm">
@@ -267,15 +270,16 @@
                 <input name="minutos" type="number" placeholder="Minutos" required class="rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm" />
                 <input name="pse" type="number" min="0" max="10" placeholder="PSE 0-10" required class="rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm" />
               </div>
-              <button class="w-full rounded-md bg-eci-navy hover:bg-eci-navyDark text-white py-2 text-sm font-semibold">Salvar Carga</button>
+              <button type="submit" class="w-full rounded-md bg-eci-navy hover:bg-eci-navyDark text-white py-2 text-sm font-semibold">Salvar Carga</button>
             </form>
           </div>
+          <div id="painelSuspensos" class="bg-rose-50 border border-rose-200 rounded-xl p-4 text-sm space-y-2"></div>
           <div id="resumoOperacao" class="bg-white border border-slate-200 rounded-xl p-4 text-sm space-y-2 shadow-sm"></div>
         </section>
 
         <!-- ESCALAÇÃO -->
         <section id="tab-escalacao" class="tab-panel hidden space-y-4">
-          <h2 class="text-lg font-bold text-eci-navy">Escalação com Foto</h2>
+          <h2 class="text-lg font-bold text-eci-navy">Escalação com Foto e Alertas</h2>
           <div class="flex flex-wrap gap-3 bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
             <select id="escCategoria" onchange="renderEscalaçãoGrid()" class="rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm">
               <option>Sub-13</option><option>Sub-14</option><option>Sub-15</option><option>Sub-17</option><option>Sub-20</option>
@@ -290,13 +294,12 @@
         <!-- CONVOCAÇÃO COM ARTE OFICIAL -->
         <section id="tab-convocacao" class="tab-panel hidden space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 class="text-lg font-bold text-eci-navy">Convocação Oficial (Impressão / PDF)</h2>
-                        <div class="flex flex-wrap gap-2">
+            <h2 class="text-lg font-bold text-eci-navy">Convocação Oficial (PDF / Instagram)</h2>
+            <div class="flex flex-wrap gap-2">
               <button type="button" onclick="salvarConvocacao()" class="write-only rounded-md bg-eci-navy hover:bg-eci-navyDark text-white px-4 py-2 text-xs font-semibold">Salvar no Banco</button>
               <button type="button" onclick="window.print()" class="rounded-md bg-eci-gold hover:bg-eci-goldHover text-eci-navyDark px-4 py-2 text-xs font-bold">Imprimir / Salvar PDF</button>
               <button type="button" onclick="baixarConvocacaoInsta()" class="rounded-md border border-eci-navy bg-white hover:bg-slate-100 text-eci-navy px-4 py-2 text-xs font-bold">Baixar PNG (Insta)</button>
             </div>
-
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
@@ -358,6 +361,113 @@
           </div>
         </section>
 
+        <!-- PERFORMANCE 4.4 & MINUTAGEM (ETAPA 3 COMPLETA) -->
+        <section id="tab-performance" class="tab-panel hidden space-y-6">
+          <div class="border-l-4 border-eci-gold pl-3">
+            <h2 class="text-lg font-bold text-eci-navy">Performance 4.4 — Avaliações Físicas, RAST e Minutagem</h2>
+            <p class="text-xs text-slate-600">Cadastre os testes com cálculo automático de potência do RAST (35m) e acompanhe minutos, gols, assistências e cartões por jogo.</p>
+          </div>
+
+          <!-- FORM AVALIAÇÃO FÍSICA + RAST -->
+          <form id="formAvaliacao" class="write-only bg-white border border-slate-200 rounded-xl p-4 space-y-4 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
+              <h3 class="font-bold text-sm text-eci-navy">Nova Avaliação Física / Antropometria / RAST</h3>
+              <button type="button" onclick="calcularRAST()" class="rounded-md bg-eci-gold hover:bg-eci-goldHover text-eci-navyDark px-3 py-1.5 text-xs font-bold">Calcular RAST Automático</button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+              <select name="atleta_id" class="atleta-select rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm" required></select>
+              <input name="data_avaliacao" type="date" required class="rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm" />
+              <select name="categoria" class="rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm">
+                <option>Sub-13</option><option>Sub-14</option><option>Sub-15</option><option>Sub-17</option><option>Sub-20</option>
+              </select>
+              <input name="massa_corporal_kg" id="avMassa" type="number" step="0.01" placeholder="Massa corporal (kg)" class="rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm" />
+
+              <input name="estatura_cm" type="number" step="0.01" placeholder="Estatura (cm)" class="rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm" />
+              <input name="envergadura_cm" type="number" step="0.01" placeholder="Envergadura (cm)" class="rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm" />
+              <input name="gordura_pct" type="number" step="0.01" placeholder="% Gordura" class="rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm" />
+              <input name="salto_cmj" type="number" step="0.01" placeholder="Salto CMJ (cm)" class="rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm" />
+
+              <input name="sprint_10m" type="number" step="0.001" placeholder="Sprint 10m (s)" class="rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm" />
+              <input name="sprint_30m" type="number" step="0.001" placeholder="Sprint 30m (s)" class="rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm" />
+              <input name="t_test" type="number" step="0.001" placeholder="T-Test (s)" class="rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm" />
+              <input name="yoyo_metros" type="number" placeholder="Yo-Yo (m)" class="rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm" />
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 space-y-2">
+              <div class="text-xs font-bold text-eci-navy">RAST — 6 tiros de 35m (segundos)</div>
+              <div class="grid grid-cols-2 sm:grid-cols-6 gap-2">
+                <input name="rast_t1" id="rast_t1" type="number" step="0.001" placeholder="T1 (s)" class="rounded-md bg-white border border-slate-300 px-2 py-1.5 text-xs" />
+                <input name="rast_t2" id="rast_t2" type="number" step="0.001" placeholder="T2 (s)" class="rounded-md bg-white border border-slate-300 px-2 py-1.5 text-xs" />
+                <input name="rast_t3" id="rast_t3" type="number" step="0.001" placeholder="T3 (s)" class="rounded-md bg-white border border-slate-300 px-2 py-1.5 text-xs" />
+                <input name="rast_t4" id="rast_t4" type="number" step="0.001" placeholder="T4 (s)" class="rounded-md bg-white border border-slate-300 px-2 py-1.5 text-xs" />
+                <input name="rast_t5" id="rast_t5" type="number" step="0.001" placeholder="T5 (s)" class="rounded-md bg-white border border-slate-300 px-2 py-1.5 text-xs" />
+                <input name="rast_t6" id="rast_t6" type="number" step="0.001" placeholder="T6 (s)" class="rounded-md bg-white border border-slate-300 px-2 py-1.5 text-xs" />
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+                <input name="rast_potencia_max" id="rast_potencia_max" type="number" step="0.01" placeholder="Pot. Máx (W)" class="rounded-md bg-white border border-slate-300 px-2 py-1.5 text-xs" />
+                <input name="rast_potencia_min" id="rast_potencia_min" type="number" step="0.01" placeholder="Pot. Mín (W)" class="rounded-md bg-white border border-slate-300 px-2 py-1.5 text-xs" />
+                <input name="rast_potencia_media" id="rast_potencia_media" type="number" step="0.01" placeholder="Pot. Média (W)" class="rounded-md bg-white border border-slate-300 px-2 py-1.5 text-xs" />
+                <input name="rast_indice_fadiga" id="rast_indice_fadiga" type="number" step="0.01" placeholder="Índice Fadiga (W/s)" class="rounded-md bg-white border border-slate-300 px-2 py-1.5 text-xs" />
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-3">
+              <input name="observacoes" placeholder="Observações da avaliação" class="flex-1 min-w-[200px] rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm" />
+              <button type="submit" class="rounded-md bg-eci-navy hover:bg-eci-navyDark text-white px-6 py-2 text-sm font-semibold">Salvar Avaliação</button>
+            </div>
+          </form>
+
+          <!-- FORM MINUTAGEM EM JOGOS -->
+          <form id="formMinutagem" class="write-only bg-white border border-slate-200 rounded-xl p-4 space-y-3 shadow-sm">
+            <h3 class="font-bold text-sm text-eci-navy border-b border-slate-200 pb-2">Registrar Minutagem &amp; Desempenho em Jogo</h3>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+              <select name="atleta_id" class="atleta-select rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm" required></select>
+              <select name="categoria" class="rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm">
+                <option>Sub-13</option><option>Sub-14</option><option>Sub-15</option><option>Sub-17</option><option>Sub-20</option>
+              </select>
+              <input name="data_jogo" type="date" required class="rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm" />
+              <input name="competicao" placeholder="Competição" required class="rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm" />
+              <input name="adversario" placeholder="Adversário" required class="rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm" />
+              <select name="condicao" class="rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm">
+                <option>Titular</option><option>Reserva</option>
+              </select>
+              <input name="minutos_jogados" type="number" min="0" placeholder="Minutos jogados" required class="rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm" />
+              <div class="grid grid-cols-4 gap-1.5">
+                <input name="gols" type="number" min="0" value="0" title="Gols" placeholder="G" class="rounded-md bg-slate-50 border border-slate-300 px-2 py-2 text-xs text-center" />
+                <input name="assistencias" type="number" min="0" value="0" title="Assistências" placeholder="A" class="rounded-md bg-slate-50 border border-slate-300 px-2 py-2 text-xs text-center" />
+                <input name="cartao_amarelo" type="number" min="0" max="2" value="0" title="Cartão Amarelo" placeholder="CA" class="rounded-md bg-amber-50 border border-amber-300 px-2 py-2 text-xs text-center" />
+                <input name="cartao_vermelho" type="number" min="0" max="1" value="0" title="Cartão Vermelho" placeholder="CV" class="rounded-md bg-rose-50 border border-rose-300 px-2 py-2 text-xs text-center" />
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-3">
+              <input name="observacoes" placeholder="Observações do jogo" class="flex-1 min-w-[200px] rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm" />
+              <button type="submit" class="rounded-md bg-eci-navy hover:bg-eci-navyDark text-white px-6 py-2 text-sm font-semibold">Salvar Minutagem</button>
+            </div>
+          </form>
+
+          <!-- TABELAS RECENTES -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="overflow-x-auto bg-white border border-slate-200 rounded-xl shadow-sm">
+              <div class="p-3 border-b border-slate-200 font-bold text-xs text-eci-navy uppercase">Últimas Avaliações Físicas</div>
+              <table class="w-full text-xs text-left">
+                <thead class="bg-slate-50 text-slate-600">
+                  <tr><th class="p-2">Atleta</th><th class="p-2">Data</th><th class="p-2">CMJ</th><th class="p-2">30m</th><th class="p-2">RAST Máx</th></tr>
+                </thead>
+                <tbody id="tabelaAvaliacoes" class="divide-y divide-slate-200"></tbody>
+              </table>
+            </div>
+            <div class="overflow-x-auto bg-white border border-slate-200 rounded-xl shadow-sm">
+              <div class="p-3 border-b border-slate-200 font-bold text-xs text-eci-navy uppercase">Últimas Minutagens em Jogos</div>
+              <table class="w-full text-xs text-left">
+                <thead class="bg-slate-50 text-slate-600">
+                  <tr><th class="p-2">Atleta</th><th class="p-2">Jogo</th><th class="p-2">Min</th><th class="p-2">G/A</th><th class="p-2">CA/CV</th></tr>
+                </thead>
+                <tbody id="tabelaMinutagem" class="divide-y divide-slate-200"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
         <!-- ALMOXARIFADO -->
         <section id="tab-almoxarifado" class="tab-panel hidden space-y-4">
           <h2 class="text-lg font-bold text-eci-navy">Almoxarifado e Materiais</h2>
@@ -380,28 +490,24 @@
           </div>
         </section>
 
-        <!-- PERFORMANCE 4.4 (ESPAÇO ETAPA 3) -->
-        <section id="tab-performance" class="tab-panel hidden space-y-4">
-          <div class="bg-white border border-slate-200 rounded-xl p-6 shadow-sm space-y-2">
-            <h2 class="text-lg font-bold text-eci-navy">Testes Físicos — Metodologia 4.4</h2>
-            <p class="text-sm text-slate-600">Espaço reservado para a <b>Etapa 3</b> (dash comparativo do atleta, avaliações <code>NOVO_02</code>, controle de carga <code>NOVO_03</code> e parâmetros <code>NOVO_05</code>).</p>
-          </div>
-        </section>
-
         <!-- IMPORTAR CSV -->
         <section id="tab-importar" class="tab-panel hidden space-y-4">
           <h2 class="text-lg font-bold text-eci-navy">Importar Planilhas CSV (Padrão da Comissão)</h2>
-          <p class="text-xs text-slate-600">
+          <p class="text-xs text-slate-600 leading-relaxed">
             Use <code>codigo_unico</code> do atleta (ex.: <code>AT-001</code>).<br/>
             Carga: <code>codigo_unico,data_treino,categoria,minutos,pse,observacoes</code><br/>
             DM: <code>codigo_unico,data_lesao,tipo_local,gravidade,restricao,observacoes</code><br/>
-            Cartões: <code>codigo_unico,data_jogo,competicao,tipo_cartao,observacoes</code>
+            Cartões: <code>codigo_unico,data_jogo,competicao,tipo_cartao,observacoes</code><br/>
+            Avaliações: <code>codigo_unico,data_avaliacao,categoria,massa_corporal_kg,estatura_cm,salto_cmj,sprint_10m,sprint_30m,t_test,yoyo_metros,rast_potencia_max,rast_potencia_min,rast_indice_fadiga</code><br/>
+            Minutagem: <code>codigo_unico,categoria,data_jogo,competicao,adversario,minutos_jogados,condicao,gols,assistencias,cartao_amarelo,cartao_vermelho</code>
           </p>
           <div class="write-only bg-white border border-slate-200 rounded-xl p-4 flex flex-wrap gap-3 items-center shadow-sm">
             <select id="csvTipo" class="rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm">
               <option value="carga">Controle de Carga</option>
               <option value="lesoes">DM / Lesões</option>
               <option value="cartoes">Cartões</option>
+              <option value="avaliacoes">Avaliações Físicas</option>
+              <option value="minutagem">Minutagem em Jogos</option>
             </select>
             <input id="csvFile" type="file" accept=".csv,text/csv" class="text-xs text-slate-600" />
             <button onclick="importarCSV()" class="rounded-md bg-eci-navy hover:bg-eci-navyDark text-white px-4 py-2 text-sm font-semibold">Importar</button>
@@ -439,6 +545,7 @@
 
     let perfilAtual = null;
     let atletas = [], contratos = [], comissao = [], lesoes = [], cartoes = [], cargas = [], almox = [];
+    let avaliacoesFisicas = [], minutagemJogos = [];
     let selecionadosEscalacao = [], selecionadosConvocacao = [];
     let modoAtletas = 'lista';
     let convArteUrl = '';
@@ -459,6 +566,48 @@
       const m = hoje.getMonth() - nasc.getMonth();
       if (m < 0 || (m === 0 && hoje.getDate() < nasc.getDate())) idade--;
       return idade;
+    }
+
+    function numOrNull(v) {
+      if (v === '' || v === null || v === undefined) return null;
+      const n = Number(v);
+      return Number.isFinite(n) ? n : null;
+    }
+
+    function resumoCartoesAtleta(atletaId) {
+      const deTabela = cartoes.filter(c => c.atleta_id === atletaId);
+      const amarelosTab = deTabela.filter(c => c.tipo_cartao === 'Amarelo').length;
+      const vermelhosTab = deTabela.filter(c => c.tipo_cartao === 'Vermelho').length;
+
+      const jogos = minutagemJogos.filter(m => m.atleta_id === atletaId);
+      const amarelosJogos = jogos.reduce((s, m) => s + (Number(m.cartao_amarelo) || 0), 0);
+      const vermelhosJogos = jogos.reduce((s, m) => s + (Number(m.cartao_vermelho) || 0), 0);
+
+      const amarelos = amarelosTab + amarelosJogos;
+      const vermelhos = vermelhosTab + vermelhosJogos;
+      const ultimoCartao = deTabela[0] ? `${deTabela[0].tipo_cartao} (${deTabela[0].competicao} - ${deTabela[0].data_jogo})` : '';
+
+      return { amarelos, vermelhos, ultimoCartao };
+    }
+
+    function alertaDisciplinarAtleta(atleta) {
+      const rc = resumoCartoesAtleta(atleta.id);
+      if (atleta.status === 'Suspenso') {
+        return { bloqueado: true, label: 'SUSPENSO', cor: 'bg-rose-600 text-white', motivo: `Suspenso (${rc.amarelos} CA, ${rc.vermelhos} CV${rc.ultimoCartao ? ' • ' + rc.ultimoCartao : ''})` };
+      }
+      if (atleta.status === 'DM') {
+        return { bloqueado: true, label: 'DM', cor: 'bg-amber-600 text-white', motivo: 'Atleta no Departamento Médico (vetado)' };
+      }
+      if (rc.vermelhos > 0) {
+        return { bloqueado: true, label: `ALERTA ${rc.vermelhos} CV`, cor: 'bg-rose-500 text-white', motivo: `Possui ${rc.vermelhos} cartão(ões) vermelho(s) — conferir cumprimento de suspensão` };
+      }
+      if (rc.amarelos >= 3) {
+        return { bloqueado: true, label: `ALERTA ${rc.amarelos} CA`, cor: 'bg-rose-500 text-white', motivo: `Acumula ${rc.amarelos} cartões amarelos — verificar suspensão` };
+      }
+      if (rc.amarelos === 2) {
+        return { bloqueado: false, label: 'PENDURADO (2 CA)', cor: 'bg-amber-400 text-eci-navyDark', motivo: 'Pendurado com 2 cartões amarelos' };
+      }
+      return { bloqueado: false, label: '', cor: '', motivo: '' };
     }
 
     // Tabs
@@ -507,14 +656,16 @@
     }
 
     async function refreshAll() {
-      const [a, c, ct, l, ca, cr, am] = await Promise.all([
+      const [a, c, ct, l, ca, cr, am, av, mn] = await Promise.all([
         sb.from('atletas').select('*').order('nome_completo'),
         sb.from('contratos').select('*, atletas(nome_completo, categoria)').order('data_fim'),
         sb.from('comissao_tecnica').select('*').order('nome_completo'),
         sb.from('lesoes').select('*, atletas(nome_completo)').order('data_lesao', { ascending: false }).limit(50),
-        sb.from('cartoes').select('*, atletas(nome_completo)').order('data_jogo', { ascending: false }).limit(50),
+        sb.from('cartoes').select('*, atletas(nome_completo)').order('data_jogo', { ascending: false }).limit(100),
         sb.from('controle_carga').select('*, atletas(nome_completo)').order('data_treino', { ascending: false }).limit(50),
-        sb.from('almoxarifado').select('*').order('item')
+        sb.from('almoxarifado').select('*').order('item'),
+        sb.from('avaliacoes_fisicas').select('*, atletas(nome_completo)').order('data_avaliacao', { ascending: false }).limit(100),
+        sb.from('minutagem_jogos').select('*, atletas(nome_completo)').order('data_jogo', { ascending: false }).limit(150)
       ]);
       atletas = a.data || [];
       contratos = c.data || [];
@@ -523,6 +674,8 @@
       cartoes = ca.data || [];
       cargas = cr.data || [];
       almox = am.data || [];
+      avaliacoesFisicas = av.data || [];
+      minutagemJogos = mn.data || [];
 
       renderKPIs();
       populateAtletaSelects();
@@ -532,6 +685,7 @@
       renderOperacao();
       renderEscalaçãoGrid();
       renderConvocacaoAtletas();
+      renderPerformance();
       renderAlmox();
     }
 
@@ -539,10 +693,29 @@
       const ativos = atletas.filter(x => x.status !== 'Inativo');
       const hoje = new Date();
       const vencendo = contratos.filter(c => (new Date(c.data_fim) - hoje) / (1000 * 60 * 60 * 24) <= 90);
+      const alertasSusp = ativos.filter(x => {
+        const al = alertaDisciplinarAtleta(x);
+        return x.status === 'Suspenso' || (al.bloqueado && x.status !== 'DM');
+      });
+
       document.getElementById('kpiAtletas').textContent = ativos.length;
       document.getElementById('kpiDM').textContent = atletas.filter(x => x.status === 'DM').length;
-      document.getElementById('kpiSuspensos').textContent = atletas.filter(x => x.status === 'Suspenso').length;
+      document.getElementById('kpiSuspensos').textContent = alertasSusp.length;
       document.getElementById('kpiVencendo').textContent = vencendo.length;
+
+      const dashBox = document.getElementById('dashAlertasCartoes');
+      if (alertasSusp.length === 0) {
+        dashBox.innerHTML = `<div class="text-xs text-emerald-700 font-semibold">Nenhum atleta suspenso ou com alerta de cartão no momento.</div>`;
+      } else {
+        dashBox.innerHTML = `<div class="font-bold text-rose-700 text-xs uppercase">Alertas disciplinares ativos (${alertasSusp.length})</div>` +
+          alertasSusp.map(x => {
+            const al = alertaDisciplinarAtleta(x);
+            return `<div class="flex flex-wrap items-center justify-between gap-2 text-xs bg-rose-50 border border-rose-200 rounded px-3 py-1.5">
+              <span><b class="text-eci-navy">${x.nome_completo}</b> (${x.categoria}) — ${al.motivo}</span>
+              <span class="px-2 py-0.5 rounded font-bold ${al.cor}">${al.label}</span>
+            </div>`;
+          }).join('');
+      }
     }
 
     function populateAtletaSelects() {
@@ -626,37 +799,70 @@
       }
     }
 
+    function deltaTexto(atual, anterior, unidade = '', menorMelhor = false) {
+      if (atual == null || anterior == null) return '';
+      const diff = Number(atual) - Number(anterior);
+      if (Math.abs(diff) < 0.001) return '<span class="text-slate-400 text-[10px]">(=)</span>';
+      const melhorou = menorMelhor ? diff < 0 : diff > 0;
+      const sinal = diff > 0 ? '+' : '';
+      return `<span class="text-[10px] font-bold ${melhorou ? 'text-emerald-700' : 'text-rose-600'}">(${sinal}${diff.toFixed(2)}${unidade})</span>`;
+    }
+
     function abrirFicha(id) {
       const a = atletas.find(x => x.id === id);
       if (!a) return;
       const cAtleta = contratos.filter(x => x.atleta_id === id);
       const lAtleta = lesoes.filter(x => x.atleta_id === id);
-      const caAtleta = cartoes.filter(x => x.atleta_id === id);
+      const rc = resumoCartoesAtleta(id);
+      const avAtleta = avaliacoesFisicas.filter(x => x.atleta_id === id);
+      const ult = avAtleta[0];
+      const ant = avAtleta[1];
+
+      const mnAtleta = minutagemJogos.filter(x => x.atleta_id === id);
+      const totMin = mnAtleta.reduce((s, m) => s + (Number(m.minutos_jogados) || 0), 0);
+      const totGols = mnAtleta.reduce((s, m) => s + (Number(m.gols) || 0), 0);
+      const totAss = mnAtleta.reduce((s, m) => s + (Number(m.assistencias) || 0), 0);
+
       document.getElementById('fichaConteudo').innerHTML = `
         <div class="flex items-center gap-4">
           <img src="${a.foto_url || 'https://via.placeholder.com/96?text=AT'}" class="w-20 h-20 rounded-xl object-cover bg-slate-100 border" />
           <div>
             <div class="text-lg font-black text-eci-navy">${a.nome_completo}</div>
             <div class="text-xs text-slate-500">${a.codigo_unico} • ${a.categoria} • ${a.posicao} • ${calcularIdade(a.data_nascimento)} anos</div>
-            <div class="mt-1">${statusBadge(a.status)}</div>
+            <div class="mt-1 flex flex-wrap gap-1.5 items-center">
+              ${statusBadge(a.status)}
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">${rc.amarelos} CA</span>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800">${rc.vermelhos} CV</span>
+            </div>
           </div>
         </div>
-        <div class="grid grid-cols-2 gap-3 bg-slate-50 p-3 rounded-lg border border-slate-200 text-xs">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-slate-50 p-3 rounded-lg border border-slate-200 text-xs">
           <div><b>Nascimento:</b> ${a.data_nascimento || '—'}</div>
           <div><b>Camisa:</b> ${a.numero_camisa || '—'}</div>
           <div><b>Responsável:</b> ${a.responsavel_nome || '—'}</div>
           <div><b>Telefone:</b> ${a.responsavel_telefone || '—'}</div>
         </div>
-        <div class="space-y-1">
-          <div class="font-bold text-eci-navy">Contratos (${cAtleta.length})</div>
-          <div class="text-xs text-slate-600">${cAtleta.map(x => `${x.tipo_vinculo} (até ${x.data_fim})`).join(' • ') || 'Sem contratos registrados.'}</div>
+        <div class="grid grid-cols-4 gap-2 text-center">
+          <div class="bg-eci-navy text-white rounded-lg p-2"><div class="text-[10px] text-eci-gold font-bold">MINUTOS</div><div class="text-base font-black">${totMin}'</div></div>
+          <div class="bg-slate-100 rounded-lg p-2"><div class="text-[10px] text-slate-500 font-bold">JOGOS</div><div class="text-base font-black text-eci-navy">${mnAtleta.length}</div></div>
+          <div class="bg-slate-100 rounded-lg p-2"><div class="text-[10px] text-slate-500 font-bold">GOLS</div><div class="text-base font-black text-eci-navy">${totGols}</div></div>
+          <div class="bg-slate-100 rounded-lg p-2"><div class="text-[10px] text-slate-500 font-bold">ASSIST.</div><div class="text-base font-black text-eci-navy">${totAss}</div></div>
+        </div>
+        <div class="space-y-2 rounded-lg border border-eci-gold/70 bg-amber-50/40 p-3">
+          <div class="font-bold text-eci-navy text-xs uppercase">Evolução Física (Última vs. Anterior — ${avAtleta.length} avaliações)</div>
+          ${ult ? `
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+              <div class="bg-white rounded p-2 border"><b>CMJ:</b> ${ult.salto_cmj ?? '—'} cm ${deltaTexto(ult.salto_cmj, ant?.salto_cmj, '', false)}</div>
+              <div class="bg-white rounded p-2 border"><b>10m:</b> ${ult.sprint_10m ?? '—'} s ${deltaTexto(ult.sprint_10m, ant?.sprint_10m, 's', true)}</div>
+              <div class="bg-white rounded p-2 border"><b>30m:</b> ${ult.sprint_30m ?? '—'} s ${deltaTexto(ult.sprint_30m, ant?.sprint_30m, 's', true)}</div>
+              <div class="bg-white rounded p-2 border"><b>RAST Máx:</b> ${ult.rast_potencia_max ?? '—'} W ${deltaTexto(ult.rast_potencia_max, ant?.rast_potencia_max, 'W', false)}</div>
+            </div>
+            <div class="text-[11px] text-slate-500">Última avaliação: ${ult.data_avaliacao}${ant ? ` • Comparada com: ${ant.data_avaliacao}` : ''}</div>
+          ` : '<div class="text-xs text-slate-500">Nenhuma avaliação física cadastrada ainda.</div>'}
         </div>
         <div class="grid grid-cols-2 gap-3">
+          <div><div class="font-bold text-eci-navy">Contratos (${cAtleta.length})</div><div class="text-xs text-slate-600">${cAtleta.map(x => `${x.tipo_vinculo} (até ${x.data_fim})`).join(' • ') || 'Sem registros.'}</div></div>
           <div><div class="font-bold text-eci-navy">DM / Lesões (${lAtleta.length})</div><div class="text-xs text-slate-600">${lAtleta.slice(0,3).map(x => `${x.tipo_local} (${x.restricao})`).join(', ') || 'Sem registros.'}</div></div>
-          <div><div class="font-bold text-eci-navy">Cartões (${caAtleta.length})</div><div class="text-xs text-slate-600">${caAtleta.slice(0,3).map(x => `${x.tipo_cartao} (${x.competicao})`).join(', ') || 'Sem registros.'}</div></div>
-        </div>
-        <div class="rounded-lg border border-dashed border-eci-gold bg-amber-50/50 p-3 text-xs text-slate-700">
-          <b>Avaliação Física &amp; Técnica (Metodologia 4.4):</b> será integrada na Etapa 3.
         </div>
       `;
       document.getElementById('modalFicha').classList.remove('hidden');
@@ -778,7 +984,13 @@
     document.getElementById('formLesao').addEventListener('submit', async (e) => {
       e.preventDefault();
       const fd = new FormData(e.target);
-      const { error } = await sb.from('lesoes').insert(Object.fromEntries(fd));
+      const { error } = await sb.from('lesoes').insert({
+        atleta_id: fd.get('atleta_id'),
+        data_lesao: fd.get('data_lesao'),
+        tipo_local: fd.get('tipo_local'),
+        gravidade: fd.get('gravidade'),
+        restricao: fd.get('restricao')
+      });
       if (error) return alert('Erro: ' + error.message);
       if (fd.get('restricao') === 'Vetado') await alterarStatusAtleta(fd.get('atleta_id'), 'DM');
       e.target.reset(); await refreshAll();
@@ -787,7 +999,12 @@
     document.getElementById('formCartao').addEventListener('submit', async (e) => {
       e.preventDefault();
       const fd = new FormData(e.target);
-      const { error } = await sb.from('cartoes').insert(Object.fromEntries(fd));
+      const { error } = await sb.from('cartoes').insert({
+        atleta_id: fd.get('atleta_id'),
+        data_jogo: fd.get('data_jogo'),
+        competicao: fd.get('competicao'),
+        tipo_cartao: fd.get('tipo_cartao')
+      });
       if (error) return alert('Erro: ' + error.message);
       e.target.reset(); await refreshAll();
     });
@@ -807,6 +1024,15 @@
     });
 
     function renderOperacao() {
+      const emAlerta = atletas.filter(a => a.status !== 'Inativo').map(a => ({ a, al: alertaDisciplinarAtleta(a) })).filter(x => x.al.label && x.a.status !== 'DM');
+      document.getElementById('painelSuspensos').innerHTML = `
+        <div class="font-bold text-rose-800 text-xs uppercase">Suspensos &amp; Pendurados (${emAlerta.length})</div>
+        ${emAlerta.map(x => `<div class="text-xs flex flex-wrap justify-between gap-2 bg-white/80 border border-rose-200 rounded px-2.5 py-1.5">
+          <span><b>${x.a.nome_completo}</b> (${x.a.categoria}) — ${x.al.motivo}</span>
+          <span class="px-2 py-0.5 rounded font-bold ${x.al.cor}">${x.al.label}</span>
+        </div>`).join('') || '<div class="text-xs text-slate-600">Nenhum atleta suspenso ou pendurado.</div>'}
+      `;
+
       document.getElementById('resumoOperacao').innerHTML = `
         <div><b>Últimas cargas:</b> ${cargas.slice(0,5).map(x => `${x.atletas?.nome_completo} (${x.carga_ua} UA)`).join(' • ') || 'Sem registros'}</div>
         <div><b>Últimos cartões:</b> ${cartoes.slice(0,5).map(x => `${x.atletas?.nome_completo} (${x.tipo_cartao})`).join(' • ') || 'Sem registros'}</div>
@@ -818,23 +1044,25 @@
       const cat = document.getElementById('escCategoria').value;
       const turma = atletas.filter(a => a.categoria === cat && a.status !== 'Inativo');
       document.getElementById('campoEscalacao').innerHTML = turma.map(a => {
-        const bloqueado = a.status === 'DM' || a.status === 'Suspenso';
+        const al = alertaDisciplinarAtleta(a);
         const marcado = selecionadosEscalacao.includes(a.id);
-        return `<button type="button" onclick="toggleEscalacao('${a.id}', ${bloqueado})"
-          class="rounded-xl p-2.5 text-left border ${marcado ? 'border-eci-gold bg-white/20' : 'border-white/20 bg-black/25'} ${bloqueado ? 'opacity-50' : ''}">
+        const motivoSafe = (al.motivo || '').replace(/'/g, "\\'");
+        return `<button type="button" onclick="toggleEscalacao('${a.id}', ${al.bloqueado}, '${motivoSafe}')"
+          class="rounded-xl p-2.5 text-left border ${marcado ? 'border-eci-gold bg-white/20' : 'border-white/20 bg-black/25'} ${al.bloqueado ? 'opacity-70 ring-1 ring-rose-400' : ''}">
           <div class="flex items-center gap-2">
             <img src="${a.foto_url || 'https://via.placeholder.com/40'}" class="w-10 h-10 rounded-full object-cover" />
-            <div class="min-w-0">
+            <div class="min-w-0 flex-1">
               <div class="text-xs font-semibold truncate">${a.nome_completo}</div>
               <div class="text-[11px] text-eci-gold">${a.posicao} • ${a.status}</div>
+              ${al.label ? `<span class="inline-block mt-1 px-1.5 py-0.5 rounded text-[9px] font-black ${al.cor}">${al.label}</span>` : ''}
             </div>
           </div>
         </button>`;
-      }).join('');
+      }).join('') || '<div class="col-span-full text-xs text-slate-300">Sem atletas ativos nessa categoria.</div>';
     }
 
-    function toggleEscalacao(id, bloqueado) {
-      if (bloqueado && !confirm('Atleta está no DM ou Suspenso. Deseja incluir mesmo assim?')) return;
+    function toggleEscalacao(id, bloqueado, motivo = '') {
+      if (bloqueado && !confirm(`Atenção: ${motivo || 'atleta no DM ou Suspenso'}. Deseja incluir mesmo assim?`)) return;
       selecionadosEscalacao = selecionadosEscalacao.includes(id)
         ? selecionadosEscalacao.filter(x => x !== id)
         : [...selecionadosEscalacao, id];
@@ -848,7 +1076,7 @@
         adversario: document.getElementById('escAdversario').value || 'Amistoso',
         data_jogo: document.getElementById('escData').value || new Date().toISOString().slice(0,10),
         titulares_json: selecionadosEscalacao,
-        created_by: user.id
+        created_by: user?.id || null
       });
       alert(error ? 'Erro: ' + error.message : 'Escalação salva.');
     }
@@ -857,13 +1085,17 @@
     function renderConvocacaoAtletas() {
       const cat = document.getElementById('convCategoria').value;
       const turma = atletas.filter(a => a.categoria === cat && a.status !== 'Inativo');
-      document.getElementById('convAtletasChecklist').innerHTML = turma.map(a => `
-        <label class="flex items-center gap-2 text-xs px-2 py-1 rounded hover:bg-white cursor-pointer">
-          <input type="checkbox" ${selecionadosConvocacao.includes(a.id) ? 'checked' : ''} onchange="toggleConvocacao('${a.id}')" />
-          <span class="font-semibold text-eci-navy">${a.nome_completo}</span>
-          <span class="text-slate-400">(${a.posicao})</span>
-        </label>
-      `).join('') || '<div class="text-xs text-slate-400 p-2">Sem atletas nessa categoria.</div>';
+      document.getElementById('convAtletasChecklist').innerHTML = turma.map(a => {
+        const al = alertaDisciplinarAtleta(a);
+        return `
+          <label class="flex items-center gap-2 text-xs px-2 py-1 rounded hover:bg-white cursor-pointer">
+            <input type="checkbox" ${selecionadosConvocacao.includes(a.id) ? 'checked' : ''} onchange="toggleConvocacao('${a.id}')" />
+            <span class="font-semibold text-eci-navy">${a.nome_completo}</span>
+            <span class="text-slate-400">(${a.posicao})</span>
+            ${al.label ? `<span class="ml-auto px-1.5 py-0.5 rounded text-[9px] font-bold ${al.cor}">${al.label}</span>` : ''}
+          </label>
+        `;
+      }).join('') || '<div class="text-xs text-slate-400 p-2">Sem atletas nessa categoria.</div>';
       atualizarPreviewConvocacao();
     }
 
@@ -916,7 +1148,8 @@
       });
       alert(error ? 'Erro: ' + error.message : 'Convocação salva no banco.');
     }
-        async function baixarConvocacaoInsta() {
+
+    async function baixarConvocacaoInsta() {
       const canvas = document.createElement('canvas');
       canvas.width = 1080;
       canvas.height = 1350;
@@ -1001,6 +1234,104 @@
       link.click();
     }
 
+    // PERFORMANCE 4.4 & MINUTAGEM
+    function calcularRAST() {
+      const massa = numOrNull(document.getElementById('avMassa').value);
+      const tempos = [1, 2, 3, 4, 5, 6].map(i => numOrNull(document.getElementById('rast_t' + i).value));
+      if (!massa || tempos.some(t => !t || t <= 0)) {
+        return alert('Para calcular o RAST automaticamente, informe a Massa corporal (kg) e os 6 tempos (T1 a T6).');
+      }
+      const dist = 35; // metros padrão RAST
+      const potencias = tempos.map(t => (massa * Math.pow(dist, 2)) / Math.pow(t, 3));
+      const pMax = Math.max(...potencias);
+      const pMin = Math.min(...potencias);
+      const pMed = potencias.reduce((a, b) => a + b, 0) / potencias.length;
+      const somaTempos = tempos.reduce((a, b) => a + b, 0);
+      const fadiga = (pMax - pMin) / somaTempos;
+
+      document.getElementById('rast_potencia_max').value = pMax.toFixed(2);
+      document.getElementById('rast_potencia_min').value = pMin.toFixed(2);
+      document.getElementById('rast_potencia_media').value = pMed.toFixed(2);
+      document.getElementById('rast_indice_fadiga').value = fadiga.toFixed(2);
+    }
+
+    document.getElementById('formAvaliacao').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const payload = {
+        atleta_id: fd.get('atleta_id'),
+        data_avaliacao: fd.get('data_avaliacao'),
+        categoria: fd.get('categoria'),
+        massa_corporal_kg: numOrNull(fd.get('massa_corporal_kg')),
+        estatura_cm: numOrNull(fd.get('estatura_cm')),
+        envergadura_cm: numOrNull(fd.get('envergadura_cm')),
+        gordura_pct: numOrNull(fd.get('gordura_pct')),
+        salto_cmj: numOrNull(fd.get('salto_cmj')),
+        sprint_10m: numOrNull(fd.get('sprint_10m')),
+        sprint_30m: numOrNull(fd.get('sprint_30m')),
+        t_test: numOrNull(fd.get('t_test')),
+        yoyo_metros: numOrNull(fd.get('yoyo_metros')),
+        rast_t1: numOrNull(fd.get('rast_t1')),
+        rast_t2: numOrNull(fd.get('rast_t2')),
+        rast_t3: numOrNull(fd.get('rast_t3')),
+        rast_t4: numOrNull(fd.get('rast_t4')),
+        rast_t5: numOrNull(fd.get('rast_t5')),
+        rast_t6: numOrNull(fd.get('rast_t6')),
+        rast_potencia_max: numOrNull(fd.get('rast_potencia_max')),
+        rast_potencia_min: numOrNull(fd.get('rast_potencia_min')),
+        rast_potencia_media: numOrNull(fd.get('rast_potencia_media')),
+        rast_indice_fadiga: numOrNull(fd.get('rast_indice_fadiga')),
+        observacoes: fd.get('observacoes') || null
+      };
+      const { error } = await sb.from('avaliacoes_fisicas').insert(payload);
+      if (error) return alert('Erro ao salvar avaliação: ' + error.message);
+      e.target.reset();
+      await refreshAll();
+    });
+
+    document.getElementById('formMinutagem').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const { error } = await sb.from('minutagem_jogos').insert({
+        atleta_id: fd.get('atleta_id'),
+        categoria: fd.get('categoria'),
+        data_jogo: fd.get('data_jogo'),
+        competicao: fd.get('competicao').trim(),
+        adversario: fd.get('adversario').trim(),
+        condicao: fd.get('condicao'),
+        minutos_jogados: Number(fd.get('minutos_jogados') || 0),
+        gols: Number(fd.get('gols') || 0),
+        assistencias: Number(fd.get('assistencias') || 0),
+        cartao_amarelo: Number(fd.get('cartao_amarelo') || 0),
+        cartao_vermelho: Number(fd.get('cartao_vermelho') || 0),
+        observacoes: fd.get('observacoes') || null
+      });
+      if (error) return alert('Erro ao salvar minutagem: ' + error.message);
+      e.target.reset();
+      await refreshAll();
+    });
+
+    function renderPerformance() {
+      document.getElementById('tabelaAvaliacoes').innerHTML = avaliacoesFisicas.slice(0, 20).map(v => `
+        <tr>
+          <td class="p-2 font-semibold text-eci-navy">${v.atletas?.nome_completo || ''}</td>
+          <td class="p-2">${v.data_avaliacao}</td>
+          <td class="p-2">${v.salto_cmj ?? '—'}</td>
+          <td class="p-2">${v.sprint_30m ?? '—'}</td>
+          <td class="p-2">${v.rast_potencia_max ?? '—'}</td>
+        </tr>
+      `).join('') || '<tr><td colspan="5" class="p-3 text-center text-slate-400">Sem avaliações registradas.</td></tr>';
+
+      document.getElementById('tabelaMinutagem').innerHTML = minutagemJogos.slice(0, 20).map(m => `
+        <tr>
+          <td class="p-2 font-semibold text-eci-navy">${m.atletas?.nome_completo || ''}</td>
+          <td class="p-2">${m.adversario} <span class="text-slate-400">(${m.data_jogo})</span></td>
+          <td class="p-2 font-bold">${m.minutos_jogados}'</td>
+          <td class="p-2">${m.gols}/${m.assistencias}</td>
+          <td class="p-2">${m.cartao_amarelo}/${m.cartao_vermelho}</td>
+        </tr>
+      `).join('') || '<tr><td colspan="5" class="p-3 text-center text-slate-400">Sem jogos registrados.</td></tr>';
+    }
 
     // ALMOXARIFADO
     document.getElementById('formAlmox').addEventListener('submit', async (e) => {
@@ -1063,6 +1394,20 @@
         if (tipo === 'carga') res = await sb.from('controle_carga').insert({ atleta_id, data_treino: cols[1], categoria: cols[2], minutos: Number(cols[3]), pse: Number(cols[4]), observacoes: cols[5] || null });
         if (tipo === 'lesoes') res = await sb.from('lesoes').insert({ atleta_id, data_lesao: cols[1], tipo_local: cols[2], gravidade: cols[3] || 'Leve', restricao: cols[4] || 'Vetado', observacoes: cols[5] || null });
         if (tipo === 'cartoes') res = await sb.from('cartoes').insert({ atleta_id, data_jogo: cols[1], competicao: cols[2], tipo_cartao: cols[3], observacoes: cols[4] || null });
+        if (tipo === 'avaliacoes') res = await sb.from('avaliacoes_fisicas').insert({
+          atleta_id, data_avaliacao: cols[1], categoria: cols[2],
+          massa_corporal_kg: numOrNull(cols[3]), estatura_cm: numOrNull(cols[4]),
+          salto_cmj: numOrNull(cols[5]), sprint_10m: numOrNull(cols[6]),
+          sprint_30m: numOrNull(cols[7]), t_test: numOrNull(cols[8]),
+          yoyo_metros: numOrNull(cols[9]), rast_potencia_max: numOrNull(cols[10]),
+          rast_potencia_min: numOrNull(cols[11]), rast_indice_fadiga: numOrNull(cols[12])
+        });
+        if (tipo === 'minutagem') res = await sb.from('minutagem_jogos').insert({
+          atleta_id, categoria: cols[1], data_jogo: cols[2], competicao: cols[3], adversario: cols[4],
+          minutos_jogados: Number(cols[5] || 0), condicao: cols[6] || 'Reserva',
+          gols: Number(cols[7] || 0), assistencias: Number(cols[8] || 0),
+          cartao_amarelo: Number(cols[9] || 0), cartao_vermelho: Number(cols[10] || 0)
+        });
 
         if (res?.error) erros.push(`Linha ${i+2}: ${res.error.message}`); else ok++;
       }
