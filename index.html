@@ -291,10 +291,12 @@
         <section id="tab-convocacao" class="tab-panel hidden space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h2 class="text-lg font-bold text-eci-navy">Convocação Oficial (Impressão / PDF)</h2>
-            <div class="flex gap-2">
+                        <div class="flex flex-wrap gap-2">
               <button type="button" onclick="salvarConvocacao()" class="write-only rounded-md bg-eci-navy hover:bg-eci-navyDark text-white px-4 py-2 text-xs font-semibold">Salvar no Banco</button>
               <button type="button" onclick="window.print()" class="rounded-md bg-eci-gold hover:bg-eci-goldHover text-eci-navyDark px-4 py-2 text-xs font-bold">Imprimir / Salvar PDF</button>
+              <button type="button" onclick="baixarConvocacaoInsta()" class="rounded-md border border-eci-navy bg-white hover:bg-slate-100 text-eci-navy px-4 py-2 text-xs font-bold">Baixar PNG (Insta)</button>
             </div>
+
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
@@ -914,6 +916,91 @@
       });
       alert(error ? 'Erro: ' + error.message : 'Convocação salva no banco.');
     }
+        async function baixarConvocacaoInsta() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1080;
+      canvas.height = 1350;
+      const ctx = canvas.getContext('2d');
+
+      const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+      grad.addColorStop(0, '#061d49');
+      grad.addColorStop(1, '#03122e');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      if (convArteUrl) {
+        await new Promise((resolve) => {
+          const img = new Image();
+          img.onload = () => {
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = 'rgba(6, 29, 73, 0.72)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            resolve();
+          };
+          img.onerror = resolve;
+          img.src = convArteUrl;
+        });
+      }
+
+      const cat = (document.getElementById('convCategoria').value || 'SUB-15').toUpperCase();
+      const adv = document.getElementById('convAdversario').value || '—';
+      const data = document.getElementById('convData').value || '—';
+      const hora = document.getElementById('convHora').value || '—';
+      const local = document.getElementById('convLocal').value || '—';
+      const tec = document.getElementById('convTreinador').value || '—';
+
+      ctx.fillStyle = '#f5b800';
+      ctx.font = 'bold 26px sans-serif';
+      ctx.fillText('ESPORTE CLUBE ITAPETININGA', 72, 110);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 54px sans-serif';
+      ctx.fillText('LISTA DE CONVOCADOS', 72, 175);
+
+      ctx.fillStyle = '#f5b800';
+      ctx.fillRect(830, 125, 178, 56);
+      ctx.fillStyle = '#03122e';
+      ctx.font = '900 30px sans-serif';
+      ctx.fillText(cat, 862, 164);
+
+      ctx.fillStyle = '#f5b800';
+      ctx.fillRect(72, 205, 936, 6);
+
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.38)';
+      ctx.fillRect(72, 240, 936, 110);
+      ctx.fillStyle = '#f5b800';
+      ctx.font = 'bold 20px sans-serif';
+      ctx.fillText(`ADVERSÁRIO: ${adv.toUpperCase()}`, 100, 285);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '600 22px sans-serif';
+      ctx.fillText(`DATA: ${data}   •   HORA: ${hora}   •   LOCAL: ${local}`, 100, 325);
+
+      const lista = atletas.filter(a => selecionadosConvocacao.includes(a.id));
+      ctx.font = 'bold 26px sans-serif';
+      lista.slice(0, 22).forEach((a, i) => {
+        const colX = i % 2 === 0 ? 72 : 555;
+        const rowY = 420 + Math.floor(i / 2) * 58;
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+        ctx.fillRect(colX, rowY - 34, 453, 46);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(`${i + 1}. ${a.nome_completo}`, colX + 16, rowY - 2);
+      });
+
+      ctx.fillStyle = '#f5b800';
+      ctx.fillRect(72, 1210, 936, 3);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 24px sans-serif';
+      ctx.fillText(`TREINADOR: ${tec.toUpperCase()}`, 72, 1260);
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '500 20px sans-serif';
+      ctx.fillText('EC Itapetininga • Desde 1950', 740, 1260);
+
+      const link = document.createElement('a');
+      link.download = `convocacao-${cat.toLowerCase()}-${data || 'eci'}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+
 
     // ALMOXARIFADO
     document.getElementById('formAlmox').addEventListener('submit', async (e) => {
