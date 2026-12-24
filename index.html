@@ -300,7 +300,11 @@
         <section id="tab-convocacao" class="tab-panel hidden space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h2 class="text-lg font-bold text-eci-navy">Convocação Oficial (PDF / Instagram)</h2>
-            <div class="flex flex-wrap gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="convExibir" onchange="renderConvocacaoAtletas()" class="rounded-md bg-white border border-slate-300 px-3 py-1.5 text-xs font-semibold text-eci-navy">
+                <option value="nome">Exibir: Nome completo</option>
+                <option value="apelido">Exibir: Apelido</option>
+              </select>
               <button type="button" onclick="salvarConvocacao()" class="write-only rounded-md bg-eci-navy hover:bg-eci-navyDark text-white px-4 py-2 text-xs font-semibold">Salvar no Banco</button>
               <button type="button" onclick="window.print()" class="rounded-md bg-eci-gold hover:bg-eci-goldHover text-eci-navyDark px-4 py-2 text-xs font-bold">Imprimir / Salvar PDF</button>
               <button type="button" onclick="baixarConvocacaoInsta()" class="rounded-md border border-eci-navy bg-white hover:bg-slate-100 text-eci-navy px-4 py-2 text-xs font-bold">Baixar PNG (Insta)</button>
@@ -1303,13 +1307,15 @@
     // CONVOCAÇÃO
     function renderConvocacaoAtletas() {
       const cat = document.getElementById('convCategoria').value;
+      const usarApelido = document.getElementById('convExibir')?.value === 'apelido';
       const turma = atletas.filter(a => a.categoria === cat && a.status !== 'Inativo');
       document.getElementById('convAtletasChecklist').innerHTML = turma.map(a => {
         const al = alertaDisciplinarAtleta(a);
+        const nomeExibido = usarApelido ? (a.apelido || a.nome_completo) : a.nome_completo;
         return `
           <label class="flex items-center gap-2 text-xs px-2 py-1 rounded hover:bg-white cursor-pointer">
             <input type="checkbox" ${selecionadosConvocacao.includes(a.id) ? 'checked' : ''} onchange="toggleConvocacao('${a.id}')" />
-            <span class="font-semibold text-eci-navy">${a.nome_completo}</span>
+            <span class="font-semibold text-eci-navy">${nomeExibido}</span>
             <span class="text-slate-400">(${a.posicao})</span>
             ${al.label ? `<span class="ml-auto px-1.5 py-0.5 rounded text-[9px] font-bold ${al.cor}">${al.label}</span>` : ''}
           </label>
@@ -1344,13 +1350,17 @@
       document.getElementById('prevLocal').textContent = document.getElementById('convLocal').value || '—';
       document.getElementById('prevTreinador').textContent = document.getElementById('convTreinador').value || '—';
 
+      const usarApelido = document.getElementById('convExibir')?.value === 'apelido';
       const lista = atletas.filter(a => selecionadosConvocacao.includes(a.id));
-      document.getElementById('prevListaAtletas').innerHTML = lista.map((a, i) => `
+      document.getElementById('prevListaAtletas').innerHTML = lista.map((a, i) => {
+        const nomeExibido = usarApelido ? (a.apelido || a.nome_completo) : a.nome_completo;
+        return `
         <div class="bg-black/30 border border-white/15 rounded px-2.5 py-1.5 flex items-center justify-between">
-          <span>${i + 1}. ${a.nome_completo}</span>
+          <span>${i + 1}. ${nomeExibido}</span>
           <span class="text-[11px] text-eci-gold">${a.posicao}</span>
         </div>
-      `).join('') || '<div class="text-xs text-slate-300">Selecione os atletas ao lado para montar a arte.</div>';
+      `;
+      }).join('') || '<div class="text-xs text-slate-300">Selecione os atletas ao lado para montar a arte.</div>';
     }
 
     async function salvarConvocacao() {
@@ -1427,15 +1437,17 @@
       ctx.font = '600 22px sans-serif';
       ctx.fillText(`DATA: ${data}   •   HORA: ${hora}   •   LOCAL: ${local}`, 100, 325);
 
+      const usarApelido = document.getElementById('convExibir')?.value === 'apelido';
       const lista = atletas.filter(a => selecionadosConvocacao.includes(a.id));
       ctx.font = 'bold 26px sans-serif';
       lista.slice(0, 22).forEach((a, i) => {
         const colX = i % 2 === 0 ? 72 : 555;
         const rowY = 420 + Math.floor(i / 2) * 58;
+        const nomeExibido = usarApelido ? (a.apelido || a.nome_completo) : a.nome_completo;
         ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
         ctx.fillRect(colX, rowY - 34, 453, 46);
         ctx.fillStyle = '#ffffff';
-        ctx.fillText(`${i + 1}. ${a.nome_completo}`, colX + 16, rowY - 2);
+        ctx.fillText(`${i + 1}. ${nomeExibido}`, colX + 16, rowY - 2);
       });
 
       ctx.fillStyle = '#f5b800';
