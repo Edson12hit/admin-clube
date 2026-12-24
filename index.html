@@ -140,8 +140,14 @@
 
         <!-- RESUMO -->
         <section id="tab-dashboard" class="tab-panel space-y-4">
-          <div class="border-l-4 border-eci-gold pl-3">
-            <h2 class="text-lg font-bold text-eci-navy">Visão Executiva</h2>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="border-l-4 border-eci-gold pl-3">
+              <h2 class="text-lg font-bold text-eci-navy">Visão Executiva</h2>
+            </div>
+            <select id="dashCategoria" onchange="renderKPIs()" class="rounded-md bg-white border border-slate-300 px-3 py-1.5 text-sm font-semibold text-eci-navy">
+              <option value="">Todas categorias</option>
+              <option>Sub-13</option><option>Sub-14</option><option>Sub-15</option><option>Sub-17</option><option>Sub-20</option>
+            </select>
           </div>
           <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
             <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
@@ -851,16 +857,21 @@
     }
 
     function renderKPIs() {
-      const ativos = atletas.filter(x => x.status !== 'Inativo');
+      const cat = document.getElementById('dashCategoria')?.value || '';
+      const atletasCat = atletas.filter(x => !cat || x.categoria === cat);
+      const ativos = atletasCat.filter(x => x.status !== 'Inativo');
       const hoje = new Date();
-      const vencendo = contratos.filter(c => (new Date(c.data_fim) - hoje) / (1000 * 60 * 60 * 24) <= 90);
+      const vencendo = contratos.filter(c => {
+        const catMatch = !cat || c.atletas?.categoria === cat;
+        return catMatch && (new Date(c.data_fim) - hoje) / (1000 * 60 * 60 * 24) <= 90;
+      });
       const alertasSusp = ativos.filter(x => {
         const al = alertaDisciplinarAtleta(x);
         return x.status === 'Suspenso' || (al.bloqueado && x.status !== 'DM');
       });
 
       document.getElementById('kpiAtletas').textContent = ativos.length;
-      document.getElementById('kpiDM').textContent = atletas.filter(x => x.status === 'DM').length;
+      document.getElementById('kpiDM').textContent = atletasCat.filter(x => x.status === 'DM').length;
       document.getElementById('kpiSuspensos').textContent = alertasSusp.length;
       document.getElementById('kpiVencendo').textContent = vencendo.length;
 
