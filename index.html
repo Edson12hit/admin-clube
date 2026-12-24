@@ -880,7 +880,10 @@
     }
 
     function populateAtletaSelects() {
-      const opts = atletas.map(a => `<option value="${a.id}">${a.codigo_unico} — ${a.nome_completo} (${a.categoria})</option>`).join('');
+      const opts = atletas.map(a => {
+        const extra = a.apelido ? ` (${a.apelido})` : '';
+        return `<option value="${a.id}">${a.codigo_unico} — ${a.nome_completo}${extra}</option>`;
+      }).join('');
       document.getElementById('contratoAtletaSelect').innerHTML = opts;
       document.querySelectorAll('.atleta-select').forEach(s => s.innerHTML = opts);
       const perfSel = document.getElementById('perfAtletaSelect');
