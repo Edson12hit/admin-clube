@@ -68,6 +68,13 @@
 
     <main class="lg:col-span-7 bg-eci-surface flex items-center justify-center p-6 sm:p-10">
       <div class="w-full max-w-sm space-y-5">
+        <div class="flex items-center gap-3 pb-2 border-b border-slate-200">
+          <img src="https://www.ecitapetininga.com.br/logo-eci.png" alt="Escudo EC Itapetininga" onerror="this.style.display='none'" class="w-11 h-11 object-contain rounded-lg bg-eci-navy p-1.5 shrink-0" />
+          <div>
+            <div class="text-xs font-extrabold uppercase tracking-wider text-eci-gold">EC Itapetininga</div>
+            <div class="text-[11px] text-slate-500 font-medium">Acesso Administrativo</div>
+          </div>
+        </div>
         <div>
           <h1 class="text-3xl font-black tracking-tight text-eci-navy uppercase">Entrar</h1>
           <div class="w-12 h-1 bg-eci-gold mt-2 mb-2.5"></div>
@@ -96,6 +103,7 @@
   <div id="appView" class="hidden min-h-screen flex flex-col">
     <header class="bg-eci-navy text-white border-b-4 border-eci-gold px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
+        <img src="https://www.ecitapetininga.com.br/logo-eci.png" alt="Escudo EC Itapetininga" onerror="this.style.display='none'" class="w-8 h-8 object-contain rounded-md bg-white/10 p-1 shrink-0" />
         <span class="font-black tracking-wide text-eci-gold uppercase">EC Itapetininga</span>
         <span class="text-xs uppercase tracking-wider text-slate-300 hidden sm:inline">Gestão de Base</span>
         <span id="userBadge" class="text-xs px-2.5 py-1 rounded-full bg-white/10 text-slate-100 border border-white/15"></span>
@@ -109,24 +117,24 @@
     <div class="flex-1 flex flex-col md:flex-row">
       <!-- MENU LATERAL AGRUPADO -->
       <nav class="md:w-64 md:shrink-0 bg-eci-navyDark text-slate-200 border-b md:border-b-0 md:border-r border-eci-navy p-3 flex md:flex-col gap-1 overflow-x-auto md:overflow-y-auto">
-        <div class="hidden md:block text-[10px] font-bold uppercase tracking-wider text-eci-gold/80 px-2 pt-1">Visão Geral</div>
+        <div class="hidden md:block text-xs font-extrabold uppercase tracking-wider text-eci-gold px-2 pt-1">Visão Geral</div>
         <button data-tab="dashboard" class="tab-btn whitespace-nowrap text-left px-3 py-2 rounded-md text-sm font-semibold bg-eci-gold text-eci-navyDark">Resumo</button>
 
-        <div class="hidden md:block text-[10px] font-bold uppercase tracking-wider text-eci-gold/80 px-2 pt-3">Futebol &amp; Base</div>
+        <div class="hidden md:block text-xs font-extrabold uppercase tracking-wider text-eci-gold px-2 pt-3">Futebol &amp; Base</div>
         <button data-tab="atletas" class="tab-btn whitespace-nowrap text-left px-3 py-2 rounded-md text-sm text-slate-300 hover:bg-white/10">Atletas</button>
         <button data-tab="comissao" class="tab-btn whitespace-nowrap text-left px-3 py-2 rounded-md text-sm text-slate-300 hover:bg-white/10">Comissão Técnica</button>
         <button data-tab="operacao" class="tab-btn whitespace-nowrap text-left px-3 py-2 rounded-md text-sm text-slate-300 hover:bg-white/10">DM, Cartões e Carga</button>
         <button data-tab="escalacao" class="tab-btn whitespace-nowrap text-left px-3 py-2 rounded-md text-sm text-slate-300 hover:bg-white/10">Escalação</button>
         <button data-tab="convocacao" class="tab-btn whitespace-nowrap text-left px-3 py-2 rounded-md text-sm text-slate-300 hover:bg-white/10">Convocação (Arte)</button>
 
-        <div class="hidden md:block text-[10px] font-bold uppercase tracking-wider text-eci-gold/80 px-2 pt-3">Performance (4.4)</div>
+        <div class="hidden md:block text-xs font-extrabold uppercase tracking-wider text-eci-gold px-2 pt-3">Performance (4.4)</div>
         <button data-tab="performance" class="tab-btn whitespace-nowrap text-left px-3 py-2 rounded-md text-sm text-slate-300 hover:bg-white/10">Testes Físicos &amp; Minutagem</button>
 
-        <div class="hidden md:block text-[10px] font-bold uppercase tracking-wider text-eci-gold/80 px-2 pt-3">Administrativo</div>
+        <div class="hidden md:block text-xs font-extrabold uppercase tracking-wider text-eci-gold px-2 pt-3">Administrativo</div>
         <button data-tab="contratos" class="tab-btn whitespace-nowrap text-left px-3 py-2 rounded-md text-sm text-slate-300 hover:bg-white/10">Contratos</button>
         <button data-tab="almoxarifado" class="tab-btn whitespace-nowrap text-left px-3 py-2 rounded-md text-sm text-slate-300 hover:bg-white/10">Almoxarifado</button>
 
-        <div class="hidden md:block text-[10px] font-bold uppercase tracking-wider text-eci-gold/80 px-2 pt-3">Sistema</div>
+        <div class="hidden md:block text-xs font-extrabold uppercase tracking-wider text-eci-gold px-2 pt-3">Sistema</div>
         <button data-tab="importar" class="tab-btn whitespace-nowrap text-left px-3 py-2 rounded-md text-sm text-slate-300 hover:bg-white/10">Importar CSV</button>
         <button data-tab="permissoes" class="tab-btn whitespace-nowrap text-left px-3 py-2 rounded-md text-sm text-slate-300 hover:bg-white/10">Usuários (Etapa 4)</button>
       </nav>
@@ -212,10 +220,30 @@
 
         <!-- CONTRATOS -->
         <section id="tab-contratos" class="tab-panel hidden space-y-4">
-          <h2 class="text-lg font-bold text-eci-navy">Contratos e Documentos Privados</h2>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-lg font-bold text-eci-navy">Contratos e Documentos Privados</h2>
+            <select id="filtroTipoVinculo" onchange="renderContratos()" class="rounded-md bg-white border border-slate-300 px-3 py-1.5 text-sm font-semibold text-eci-navy">
+              <option value="">Todos os vínculos</option>
+              <option value="Formação (Clube)">Formação (Clube)</option>
+              <option value="Incentivado (Leis de Incentivo)">Incentivado (Leis de Incentivo)</option>
+              <option value="Coparticipação (Mensalidade)">Coparticipação (Mensalidade)</option>
+              <option value="Termo Aditivo">Termo Aditivo</option>
+              <option value="Empréstimo — Recebido">Empréstimo — Recebido</option>
+              <option value="Empréstimo — Cedido">Empréstimo — Cedido</option>
+              <option value="Avaliação / Experiência">Avaliação / Experiência</option>
+            </select>
+          </div>
           <form id="formContrato" class="write-only bg-white border border-slate-200 rounded-xl p-4 grid grid-cols-1 md:grid-cols-5 gap-3 shadow-sm">
             <select id="contratoAtletaSelect" name="atleta_id" required class="rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm"></select>
-            <input name="tipo_vinculo" placeholder="Vínculo (ex: Formação)" required class="rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm" />
+            <select name="tipo_vinculo" required class="rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm font-medium text-eci-navy">
+              <option value="Formação (Clube)">Formação (Clube)</option>
+              <option value="Incentivado (Leis de Incentivo)">Incentivado (Leis de Incentivo)</option>
+              <option value="Coparticipação (Mensalidade)">Coparticipação (Mensalidade)</option>
+              <option value="Termo Aditivo">Termo Aditivo</option>
+              <option value="Empréstimo — Recebido">Empréstimo — Recebido</option>
+              <option value="Empréstimo — Cedido">Empréstimo — Cedido</option>
+              <option value="Avaliação / Experiência">Avaliação / Experiência</option>
+            </select>
             <input name="data_inicio" type="date" required class="rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm" />
             <input name="data_fim" type="date" required class="rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-sm" />
             <input name="pdf" type="file" accept="application/pdf" class="text-xs text-slate-600 self-center" />
@@ -1197,7 +1225,9 @@
 
     function renderContratos() {
       const hoje = new Date();
-      document.getElementById('tabelaContratos').innerHTML = contratos.map(c => {
+      const filtro = document.getElementById('filtroTipoVinculo')?.value || '';
+      const lista = contratos.filter(c => !filtro || c.tipo_vinculo === filtro);
+      document.getElementById('tabelaContratos').innerHTML = lista.map(c => {
         const dias = Math.ceil((new Date(c.data_fim) - hoje) / (1000 * 60 * 60 * 24));
         const alerta = dias < 0 ? '<span class="text-rose-600 font-semibold">Vencido</span>' : dias <= 90 ? `<span class="text-amber-600 font-semibold">${dias}d</span>` : '<span class="text-emerald-700 font-semibold">OK</span>';
         return `<tr>
