@@ -619,9 +619,37 @@
 
         <!-- USUÁRIOS & PERMISSÕES (ETAPA 4) -->
         <section id="tab-permissoes" class="tab-panel hidden space-y-4">
-          <div class="bg-white border border-slate-200 rounded-xl p-6 shadow-sm space-y-2">
-            <h2 class="text-lg font-bold text-eci-navy">Usuários e Permissões (Etapa 4)</h2>
-            <p class="text-sm text-slate-600">Aqui vamos definir juntos quem pode visualizar, cadastrar, editar ou excluir cada módulo no painel e no Supabase (RLS).</p>
+          <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-lg font-bold text-eci-navy">Usuários e Permissões (Etapa 4)</h2>
+                <p class="text-xs text-slate-600">Vincule contas já criadas no Auth aos cargos e categorias (deixe categorias vazias para todas). Coordenador tem autonomia total.</p>
+              </div>
+              <button type="button" onclick="renderPerfisAdmin()" class="text-xs font-semibold px-3 py-1.5 rounded-md border border-slate-300 hover:bg-slate-50">Recarregar perfis</button>
+            </div>
+            <form id="formPerfilAdmin" class="grid grid-cols-1 md:grid-cols-5 gap-2 border-t border-slate-200 pt-3">
+              <input name="id" required placeholder="UUID do usuário (auth.users)" class="md:col-span-2 rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-xs font-mono" />
+              <input name="nome" placeholder="Nome do profissional" class="rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-xs" />
+              <select name="cargo" class="rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-xs font-semibold">
+                <option value="presidente">presidente (leitura)</option>
+                <option value="secretaria">secretaria (atletas/contratos)</option>
+                <option value="coordenador">coordenador (geral)</option>
+                <option value="treinador">treinador (escalação/conv./cartões)</option>
+                <option value="auxiliar_tecnico">auxiliar_tecnico (escalação/conv./cartões)</option>
+                <option value="preparador_fisico">preparador_fisico (testes/min./carga)</option>
+                <option value="medico_dm">medico_dm (lesões/DM)</option>
+              </select>
+              <input name="categorias" placeholder="Categorias (ex: Sub-15, Sub-17)" class="rounded-md bg-slate-50 border border-slate-300 px-3 py-2 text-xs" />
+              <button type="submit" class="md:col-span-5 rounded-md bg-eci-navy hover:bg-eci-navyDark text-white py-2 text-xs font-semibold">Salvar / Vincular Perfil</button>
+            </form>
+            <div class="overflow-x-auto border border-slate-200 rounded-lg">
+              <table class="w-full text-xs text-left">
+                <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                  <tr><th class="p-2.5">Nome</th><th class="p-2.5">Cargo</th><th class="p-2.5">Categorias</th><th class="p-2.5">Status</th><th class="p-2.5">Ação</th></tr>
+                </thead>
+                <tbody id="tabelaPerfisAdmin" class="divide-y divide-slate-200"></tbody>
+              </table>
+            </div>
           </div>
         </section>
 
@@ -814,8 +842,7 @@
       document.getElementById('userBadge').textContent = `${perfil?.nome || user.email} • ${(perfil?.cargo || 'sem perfil').toUpperCase()}`;
 
       document.getElementById('avisoSemPerfil').classList.toggle('hidden', !!perfil?.cargo);
-      const isReadOnly = perfil?.cargo === 'presidente';
-      document.querySelectorAll('.write-only').forEach(el => el.classList.toggle('hidden', isReadOnly));
+      aplicarPermissoesUI();
 
       await refreshAll();
     }
@@ -986,6 +1013,7 @@
             `).join('') || '<div class="text-sm text-slate-400">Nenhum atleta encontrado.</div>'}
           </div>`;
       }
+      aplicarPermissoesUI();
     }
 
     function deltaTexto(atual, anterior, unidade = '', menorMelhor = false) {
@@ -1810,6 +1838,114 @@
       }).join('');
     }
 
+
+    let perfisLista = [];
+
+    const PERMISSOES_MODULO = {
+      atletas: ['coordenador', 'secretaria'],
+      contratos: ['coordenador', 'secretaria'],
+      comissao: ['coordenador', 'secretaria'],
+      lesoes: ['coordenador', 'medico_dm'],
+      cartoes: ['coordenador', 'treinador', 'auxiliar_tecnico'],
+      carga: ['coordenador', 'preparador_fisico'],
+      escalacao: ['coordenador', 'treinador', 'auxiliar_tecnico'],
+      convocacao: ['coordenador', 'treinador', 'auxiliar_tecnico'],
+      performance: ['coordenador', 'preparador_fisico'],
+      almoxarifado: ['coordenador'],
+      importar: ['coordenador'],
+      permissoes: ['coordenador']
+    };
+
+    function podeEscrever(modulo) {
+      const cargo = perfilAtual?.cargo;
+      if (!cargo || perfilAtual?.ativo === false) return false;
+      if (cargo === 'coordenador') return true;
+      return (PERMISSOES_MODULO[modulo] || []).includes(cargo);
+    }
+
+    function podeCategoriaUI(cat) {
+      const cargo = perfilAtual?.cargo;
+      if (!cargo || cargo === 'coordenador' || cargo === 'presidente' || cargo === 'secretaria') return true;
+      const cats = perfilAtual?.categorias_permitidas || [];
+      if (!cats.length || !cat) return true;
+      return cats.includes(cat);
+    }
+
+    function aplicarPermissoesUI() {
+      const toggle = (el, ok) => { if (el) el.classList.toggle('hidden', !ok); };
+
+      toggle(document.getElementById('formAtleta'), podeEscrever('atletas'));
+      toggle(document.getElementById('formEditarAtleta')?.closest('form'), podeEscrever('atletas'));
+      document.querySelectorAll('#listaAtletasContainer button[title="Editar atleta"]').forEach(b => toggle(b, podeEscrever('atletas')));
+
+      toggle(document.getElementById('formContrato'), podeEscrever('contratos'));
+      toggle(document.getElementById('formComissao'), podeEscrever('comissao'));
+
+      toggle(document.getElementById('formLesao'), podeEscrever('lesoes'));
+      toggle(document.getElementById('formCartao'), podeEscrever('cartoes'));
+      toggle(document.getElementById('formCarga'), podeEscrever('carga'));
+
+      document.querySelectorAll('#tab-escalacao .write-only').forEach(el => toggle(el, podeEscrever('escalacao')));
+      document.querySelectorAll('#tab-convocacao .write-only').forEach(el => toggle(el, podeEscrever('convocacao')));
+
+      toggle(document.getElementById('formAvaliacao'), podeEscrever('performance'));
+      toggle(document.getElementById('formMinutagem'), podeEscrever('performance'));
+
+      toggle(document.getElementById('formAlmox'), podeEscrever('almoxarifado'));
+      document.querySelectorAll('#tab-importar .write-only').forEach(el => toggle(el, podeEscrever('importar')));
+
+      const btnPerm = document.querySelector('.tab-btn[data-tab="permissoes"]');
+      toggle(btnPerm, perfilAtual?.cargo === 'coordenador');
+      if (perfilAtual?.cargo === 'coordenador') renderPerfisAdmin();
+    }
+
+    async function renderPerfisAdmin() {
+      if (perfilAtual?.cargo !== 'coordenador') return;
+      const { data, error } = await sb.from('perfis').select('*').order('cargo');
+      if (error) return;
+      perfisLista = data || [];
+      const tb = document.getElementById('tabelaPerfisAdmin');
+      if (!tb) return;
+      tb.innerHTML = perfisLista.map(p => `
+        <tr>
+          <td class="p-2.5 font-semibold text-eci-navy">${p.nome || p.id}</td>
+          <td class="p-2.5">${p.cargo || '—'}</td>
+          <td class="p-2.5">${(p.categorias_permitidas || []).join(', ') || 'Todas'}</td>
+          <td class="p-2.5">${p.ativo === false ? 'Inativo' : 'Ativo'}</td>
+          <td class="p-2.5">
+            <button type="button" onclick="alternarAtivoPerfil('${p.id}', ${p.ativo === false})" class="text-xs underline text-eci-navy font-semibold">
+              ${p.ativo === false ? 'Ativar' : 'Desativar'}
+            </button>
+          </td>
+        </tr>
+      `).join('') || '<tr><td colspan="5" class="p-3 text-center text-slate-400">Nenhum perfil cadastrado.</td></tr>';
+    }
+
+    async function alternarAtivoPerfil(id, novoAtivo) {
+      const { error } = await sb.from('perfis').update({ ativo: novoAtivo, updated_at: new Date().toISOString() }).eq('id', id);
+      if (error) return alert('Erro: ' + error.message);
+      await renderPerfisAdmin();
+    }
+
+    document.getElementById('formPerfilAdmin')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const catsRaw = (fd.get('categorias') || '').split(',').map(s => s.trim()).filter(Boolean);
+      const payload = {
+        id: fd.get('id').trim(),
+        nome: (fd.get('nome') || '').trim() || null,
+        cargo: fd.get('cargo'),
+        categorias_permitidas: catsRaw,
+        ativo: true,
+        updated_at: new Date().toISOString()
+      };
+      const { error } = await sb.from('perfis').upsert(payload, { onConflict: 'id' });
+      if (error) return alert('Erro ao salvar perfil: ' + error.message);
+      e.target.reset();
+      await renderPerfisAdmin();
+    });
+
+    aplicarPermissoesUI();
     initApp();
   </script>
 </body>
